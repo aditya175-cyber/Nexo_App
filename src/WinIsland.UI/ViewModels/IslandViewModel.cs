@@ -54,6 +54,7 @@ public class IslandViewModel : BaseViewModel, IDisposable
     public bool IsCompactNormal => CompactMode == CompactMode.Normal;
     public bool IsCompactAi => CompactMode == CompactMode.AI;
     public bool IsCompactMusic => CompactMode == CompactMode.Music;
+    public bool IsHorizontalDock => SettingsVM.CurrentSettings.Position.Orientation.Equals("Horizontal", StringComparison.OrdinalIgnoreCase);
 
     public RelayCommand SetCompactModeCommand { get; }
     public RelayCommand SwitchToNormalCommand { get; }
@@ -96,6 +97,7 @@ public class IslandViewModel : BaseViewModel, IDisposable
     public RelayCommand NavigateCommand { get; }
     public RelayCommand NavigateHomeCommand { get; }
     public RelayCommand OpenUrlCommand { get; }
+    public RelayCommand ExitAppCommand { get; }
 
     // ╔════════════════════════════════════════════════════════╗
     // ║                   CLOCK                               ║
@@ -383,7 +385,11 @@ public class IslandViewModel : BaseViewModel, IDisposable
         _mediaService = new MediaService();
         _mediaService.OnMediaChanged += OnMediaChanged;
 
-        SettingsVM.SettingsApplied += s => RequestApplyAppearance?.Invoke(s);
+        SettingsVM.SettingsApplied += s =>
+        {
+            OnPropertyChanged(nameof(IsHorizontalDock));
+            RequestApplyAppearance?.Invoke(s);
+        };
 
         // --- Timers ---
         _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
@@ -441,6 +447,11 @@ public class IslandViewModel : BaseViewModel, IDisposable
         {
             try { Process.Start(new ProcessStartInfo(p?.ToString() ?? "") { UseShellExecute = true }); }
             catch { /* browser default start failure */ }
+        });
+
+        ExitAppCommand = new RelayCommand(() =>
+        {
+            Application.Current?.Shutdown();
         });
 
         ToggleMuteCommand = new RelayCommand(() =>

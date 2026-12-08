@@ -16,6 +16,16 @@ public class SettingsViewModel : BaseViewModel
         WriteIndented = true
     };
 
+    private static readonly (string Hex, string Name)[] CustomPalette =
+    {
+        ("#050505", "Matte Black"),
+        ("#10131C", "Midnight Blue"),
+        ("#101A14", "Forest Dark"),
+        ("#1C1014", "Deep Crimson"),
+        ("#181510", "Warm Slate"),
+        ("#16101C", "Deep Violet")
+    };
+
     private readonly string _settingsPath;
 
     private AppSettings _currentSettings = new();
@@ -58,6 +68,19 @@ public class SettingsViewModel : BaseViewModel
     public bool IsShortcutsSelected => ActiveCategory == "Shortcuts & Media";
     public bool IsSystemSelected => ActiveCategory == "System & Gaming";
 
+    public string CustomColorLabel
+    {
+        get
+        {
+            foreach (var (hex, name) in CustomPalette)
+            {
+                if (hex.Equals(DraftSettings.Theme.SurfaceColor, StringComparison.OrdinalIgnoreCase))
+                    return name;
+            }
+            return DraftSettings.Theme.SurfaceColor;
+        }
+    }
+
     public string ToastMessage
     {
         get => _toastMessage;
@@ -67,8 +90,12 @@ public class SettingsViewModel : BaseViewModel
     public RelayCommand SelectCategoryCommand { get; }
     public RelayCommand SaveCommand { get; }
     public RelayCommand ResetCommand { get; }
+    public RelayCommand CycleColorModeCommand { get; }
+    public RelayCommand CycleCustomColorCommand { get; }
     public RelayCommand CycleCornerRadiusCommand { get; }
     public RelayCommand CycleOpacityCommand { get; }
+    public RelayCommand ToggleOrientationCommand { get; }
+    public RelayCommand CycleDockSideCommand { get; }
     public RelayCommand ToggleAutoHideCommand { get; }
     public RelayCommand CycleMusicPlayerCommand { get; }
     public RelayCommand ToggleRunOnStartupCommand { get; }
@@ -97,6 +124,34 @@ public class SettingsViewModel : BaseViewModel
             ShowToast("Perubahan dibatalkan");
         });
 
+        CycleColorModeCommand = new RelayCommand(() =>
+        {
+            DraftSettings.Theme.ColorMode = DraftSettings.Theme.ColorMode switch
+            {
+                "MatteBlack" => "Wallpaper",
+                "Wallpaper" => "Device",
+                "Device" => "Custom",
+                _ => "MatteBlack"
+            };
+            RefreshDraftBindings();
+        });
+
+        CycleCustomColorCommand = new RelayCommand(() =>
+        {
+            int idx = 0;
+            for (int i = 0; i < CustomPalette.Length; i++)
+            {
+                if (CustomPalette[i].Hex.Equals(DraftSettings.Theme.SurfaceColor, StringComparison.OrdinalIgnoreCase))
+                {
+                    idx = (i + 1) % CustomPalette.Length;
+                    break;
+                }
+            }
+            DraftSettings.Theme.SurfaceColor = CustomPalette[idx].Hex;
+            DraftSettings.Theme.ColorMode = "Custom";
+            RefreshDraftBindings();
+        });
+
         CycleCornerRadiusCommand = new RelayCommand(() =>
         {
             DraftSettings.Theme.CornerRadius = DraftSettings.Theme.CornerRadius switch
@@ -116,6 +171,40 @@ public class SettingsViewModel : BaseViewModel
                 >= 0.90 => 0.85,
                 _ => 1.0
             };
+            RefreshDraftBindings();
+        });
+
+        ToggleOrientationCommand = new RelayCommand(() =>
+        {
+            if (DraftSettings.Position.Orientation == "Vertical")
+            {
+                DraftSettings.Position.Orientation = "Horizontal";
+                DraftSettings.Position.DockSide = "Center";
+            }
+            else
+            {
+                DraftSettings.Position.Orientation = "Vertical";
+                if (DraftSettings.Position.DockSide == "Center")
+                    DraftSettings.Position.DockSide = "Right";
+            }
+            RefreshDraftBindings();
+        });
+
+        CycleDockSideCommand = new RelayCommand(() =>
+        {
+            if (DraftSettings.Position.Orientation == "Horizontal")
+            {
+                DraftSettings.Position.DockSide = DraftSettings.Position.DockSide switch
+                {
+                    "Center" => "Right",
+                    "Right" => "Left",
+                    _ => "Center"
+                };
+            }
+            else
+            {
+                DraftSettings.Position.DockSide = DraftSettings.Position.DockSide == "Left" ? "Right" : "Left";
+            }
             RefreshDraftBindings();
         });
 
@@ -156,11 +245,11 @@ public class SettingsViewModel : BaseViewModel
     private void RefreshDraftBindings()
     {
         OnPropertyChanged(nameof(DraftSettings));
+        OnPropertyChanged(nameof(CustomColorLabel));
     }
 
     private static string ResolveSettingsPath()
     {
-        // Check current working directory first, then walk up from BaseDirectory to find repo config/settings.json
         var cwdPath = Path.Combine(Directory.GetCurrentDirectory(), "config", "settings.json");
         if (File.Exists(cwdPath)) return cwdPath;
 
@@ -194,6 +283,14 @@ public class SettingsViewModel : BaseViewModel
         {
             CurrentSettings = new AppSettings();
         }
+
+        // Normalize legacy values
+        if (CurrentSettings.Position.DockSide == "RightEdge")
+            CurrentSettings.Position.DockSide = "Right";
+        if (string.IsNullOrWhiteSpace(CurrentSettings.Position.Orientation))
+            CurrentSettings.Position.Orientation = "Vertical";
+        if (string.IsNullOrWhiteSpace(CurrentSettings.Theme.ColorMode))
+            CurrentSettings.Theme.ColorMode = "MatteBlack";
 
         DraftSettings = CurrentSettings.Clone();
     }

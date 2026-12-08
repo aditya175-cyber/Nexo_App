@@ -42,12 +42,15 @@ public class AppSettings
         {
             Theme = new ThemeSettings
             {
+                ColorMode = this.Theme.ColorMode,
+                SurfaceColor = this.Theme.SurfaceColor,
                 AccentColor = this.Theme.AccentColor,
                 Opacity = this.Theme.Opacity,
                 CornerRadius = this.Theme.CornerRadius
             },
             Position = new PositionSettings
             {
+                Orientation = this.Position.Orientation,
                 DockSide = this.Position.DockSide,
                 Margin = this.Position.Margin,
                 Trigger = this.Position.Trigger,
@@ -69,6 +72,8 @@ public class AppSettings
 
 public class ThemeSettings
 {
+    public string ColorMode { get; set; } = "MatteBlack"; // MatteBlack, Wallpaper, Device, Custom
+    public string SurfaceColor { get; set; } = "#050505";
     public string AccentColor { get; set; } = "#FFFFFF";
     public double Opacity { get; set; } = 1.0;
     public double CornerRadius { get; set; } = 14;
@@ -76,7 +81,8 @@ public class ThemeSettings
 
 public class PositionSettings
 {
-    public string DockSide { get; set; } = "RightEdge";
+    public string Orientation { get; set; } = "Vertical"; // Vertical, Horizontal
+    public string DockSide { get; set; } = "Right";       // Right, Left, Center
     public double Margin { get; set; } = 0;
     public string Trigger { get; set; } = "Click";
     public bool AutoHideFullscreen { get; set; } = true;

@@ -1,8 +1,8 @@
 {
   "theme": {
     "accentColor": "#FFFFFF",
-    "opacity": 1.0,
-    "cornerRadius": 14
+    "opacity": 0.85,
+    "cornerRadius": 10
   },
   "position": {
     "dockSide": "RightEdge",
@@ -16,7 +16,7 @@
       "ChatGPT",
       "Gemini"
     ],
-    "defaultMusicPlayer": "Spotify"
+    "defaultMusicPlayer": "YouTube Music"
   },
   "system": {
     "runOnStartup": false,

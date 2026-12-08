@@ -84,7 +84,7 @@
 
         <!-- ═══ MODULE CARD BUTTON (#262626 Card, Neutral Hover) ═══ -->
         <Style x:Key="ModuleCardButton" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource SurfaceCardBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceCardBrush}"/>
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -171,7 +171,7 @@
 
         <!-- ═══ SETTINGS SECONDARY BUTTON (#262626, CornerRadius 8) ═══ -->
         <Style x:Key="SecondaryRectButton" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource SurfaceCardBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceCardBrush}"/>
             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="11"/>
@@ -275,10 +275,10 @@
     </Window.Resources>
 
     <Grid x:Name="RootGrid">
-        <!-- ═══ MAIN MATTE BLACK CONTAINER (#050505, Zero Border) ═══ -->
+        <!-- ═══ MAIN CONTAINER (Zero Border, Dynamic Theme Surface) ═══ -->
         <Border x:Name="IslandBorder"
                 CornerRadius="14,0,0,14"
-                Background="{StaticResource SurfacePrimaryBrush}"
+                Background="{DynamicResource SurfacePrimaryBrush}"
                 BorderThickness="0"
                 Cursor="Hand"
                 MouseLeftButtonUp="OnIslandClick">
@@ -289,15 +289,19 @@
                 <!-- ╚══════════════════════════════════════════╝ -->
                 <Grid x:Name="CompactView" Opacity="1">
 
-                    <!-- ── 1. NORMAL TELEMETRY PILL (44 x 230) ── -->
+                    <!-- ── 1A. NORMAL TELEMETRY PILL (VERTICAL: 44 x 230) ── -->
                     <Grid x:Name="NormalCompactPanel">
                         <Grid.Style>
                             <Style TargetType="Grid">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsCompactNormal}" Value="True">
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsCompactNormal}" Value="True"/>
+                                            <Condition Binding="{Binding IsHorizontalDock}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
                                         <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
+                                    </MultiDataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Grid.Style>
@@ -366,15 +370,74 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- ── 2. AI VERTICAL QUICK DOCK (AiDockView: 44 x 210) ── -->
-                    <StackPanel x:Name="AiCompactPanel" Orientation="Vertical"
+                    <!-- ── 1B. NORMAL TELEMETRY PILL (HORIZONTAL: 230 x 44) ── -->
+                    <Grid x:Name="NormalCompactHorizontalPanel" Margin="14,0">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsCompactNormal}" Value="True"/>
+                                            <Condition Binding="{Binding IsHorizontalDock}" Value="True"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Image Source="/Assets/logo.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <TextBlock Text="{Binding CurrentTime}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" FontWeight="SemiBold"
+                                       FontFamily="Segoe UI Variable Display,Segoe UI" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Ellipse Width="3.5" Height="3.5" Fill="{StaticResource TextPrimaryBrush}" Margin="2.5,0" Opacity="0.45"/>
+                            <Ellipse Width="3.5" Height="3.5" Fill="{StaticResource TextPrimaryBrush}" Margin="2.5,0" Opacity="0.75"/>
+                            <Ellipse Width="3.5" Height="3.5" Fill="{StaticResource TextPrimaryBrush}" Margin="2.5,0" Opacity="0.45"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Grid Width="24" Height="24" Margin="0,0,6,0">
+                                <Ellipse Stroke="#262626" StrokeThickness="2"/>
+                                <Ellipse StrokeThickness="2" StrokeDashArray="{Binding CpuRing}" RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Stroke" Value="{StaticResource TextPrimaryBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsCpuHigh}" Value="True">
+                                                    <Setter Property="Stroke" Value="{StaticResource AccentCpuHighBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                    <Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Path Data="{StaticResource CpuIcon}" Fill="{StaticResource TextPrimaryBrush}"
+                                      Width="10" Height="10" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock Text="{Binding CpuUsageText}" Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontSize="10" FontFamily="Segoe UI" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ── 2. AI QUICK DOCK (44 x 210 Vertical / 210 x 44 Horizontal) ── -->
+                    <StackPanel x:Name="AiCompactPanel"
                                 HorizontalAlignment="Center" VerticalAlignment="Center">
                         <StackPanel.Style>
                             <Style TargetType="StackPanel">
                                 <Setter Property="Visibility" Value="Collapsed"/>
+                                <Setter Property="Orientation" Value="Vertical"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsCompactAi}" Value="True">
                                         <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsHorizontalDock}" Value="True">
+                                        <Setter Property="Orientation" Value="Horizontal"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -382,39 +445,43 @@
 
                         <!-- 1. Logo Nexo (18x18) -> Buka Beranda -->
                         <Button Style="{StaticResource IconButton}"
-                                MinWidth="28" MinHeight="28" Margin="0,4,0,14" ToolTip="Buka Beranda"
+                                MinWidth="28" MinHeight="28" Margin="6" ToolTip="Buka Beranda"
                                 Click="OnAiLogoClick">
                             <Image Source="/Assets/logo.png" Width="18" Height="18" RenderOptions.BitmapScalingMode="HighQuality"/>
                         </Button>
 
                         <!-- 2. Claude (20x20) -->
                         <Button Style="{StaticResource IconButton}" Command="{Binding OpenUrlCommand}" CommandParameter="https://claude.ai"
-                                MinWidth="28" MinHeight="28" Margin="0,0,0,14" ToolTip="Claude AI">
+                                MinWidth="28" MinHeight="28" Margin="6" ToolTip="Claude AI">
                             <Path Data="{StaticResource ClaudeIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="20" Height="20" Stretch="Uniform"/>
                         </Button>
 
                         <!-- 3. ChatGPT (20x20) -->
                         <Button Style="{StaticResource IconButton}" Command="{Binding OpenUrlCommand}" CommandParameter="https://chatgpt.com"
-                                MinWidth="28" MinHeight="28" Margin="0,0,0,14" ToolTip="ChatGPT">
+                                MinWidth="28" MinHeight="28" Margin="6" ToolTip="ChatGPT">
                             <Path Data="{StaticResource ChatGptIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="20" Height="20" Stretch="Uniform"/>
                         </Button>
 
                         <!-- 4. Gemini (20x20) -->
                         <Button Style="{StaticResource IconButton}" Command="{Binding OpenUrlCommand}" CommandParameter="https://gemini.google.com"
-                                MinWidth="28" MinHeight="28" Margin="0,0,0,4" ToolTip="Google Gemini">
+                                MinWidth="28" MinHeight="28" Margin="6" ToolTip="Google Gemini">
                             <Path Data="{StaticResource GeminiIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="20" Height="20" Stretch="Uniform"/>
                         </Button>
                     </StackPanel>
 
-                    <!-- ── 3. MUSIC VERTICAL CARD (MusicVerticalView: 54 x 245) ── -->
-                    <StackPanel x:Name="MusicCompactPanel" Orientation="Vertical"
+                    <!-- ── 3. MUSIC COMPACT CARD (54 x 245 Vertical / 245 x 54 Horizontal) ── -->
+                    <StackPanel x:Name="MusicCompactPanel"
                                 HorizontalAlignment="Center" VerticalAlignment="Center">
                         <StackPanel.Style>
                             <Style TargetType="StackPanel">
                                 <Setter Property="Visibility" Value="Collapsed"/>
+                                <Setter Property="Orientation" Value="Vertical"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsCompactMusic}" Value="True">
                                         <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsHorizontalDock}" Value="True">
+                                        <Setter Property="Orientation" Value="Horizontal"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -422,13 +489,13 @@
 
                         <!-- 1. Logo Nexo (20x20) -> Kembali ke Normal Pill -->
                         <Button Style="{StaticResource IconButton}" Command="{Binding SwitchToNormalCommand}"
-                                MinWidth="26" MinHeight="26" Margin="0,2,0,12" ToolTip="Kembali ke Normal Pill">
+                                MinWidth="26" MinHeight="26" Margin="5" ToolTip="Kembali ke Normal Pill">
                             <Image Source="/Assets/logo.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/>
                         </Button>
 
                         <!-- 2. Album Art (38x38, CornerRadius 8) -->
-                        <Border Width="38" Height="38" CornerRadius="8" Background="{StaticResource SurfaceCardBrush}"
-                                Margin="0,0,0,14" ClipToBounds="True" ToolTip="{Binding MediaTitle}">
+                        <Border Width="38" Height="38" CornerRadius="8" Background="{DynamicResource SurfaceCardBrush}"
+                                Margin="5" ClipToBounds="True" ToolTip="{Binding MediaTitle}">
                             <Grid>
                                 <Path Data="{StaticResource MusicDiscIcon}" Fill="{StaticResource TextSecondaryBrush}"
                                       Width="18" Height="18" Stretch="Uniform"
@@ -440,16 +507,26 @@
                             </Grid>
                         </Border>
 
-                        <!-- 3. Vertical Playback Controls (13x13 vector icons, 10px spacing) -->
-                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="0,0,0,14">
+                        <!-- 3. Playback Controls (13x13 vector icons) -->
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Orientation" Value="Vertical"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsHorizontalDock}" Value="True">
+                                            <Setter Property="Orientation" Value="Horizontal"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
                             <!-- Previous Track -->
                             <Button Style="{StaticResource IconButton}" Command="{Binding PrevTrackCommand}"
-                                    MinWidth="24" MinHeight="22" Margin="0,0,0,10" ToolTip="Previous Track">
+                                    MinWidth="24" MinHeight="22" Margin="3" ToolTip="Previous Track">
                                 <Path Data="{StaticResource MoveLeftIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="13" Height="13" Stretch="Uniform"/>
                             </Button>
                             <!-- Play / Pause -->
                             <Button Style="{StaticResource IconButton}" Command="{Binding PlayPauseCommand}"
-                                    MinWidth="24" MinHeight="22" Margin="0,0,0,10" ToolTip="Play / Pause">
+                                    MinWidth="24" MinHeight="22" Margin="3" ToolTip="Play / Pause">
                                 <Grid Width="13" Height="13">
                                     <Path Data="{StaticResource PlayIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform">
                                         <Path.Style>
@@ -692,7 +769,7 @@
                             </StackPanel>
 
                             <!-- Mini Music Player Card (#262626) -->
-                            <Border Grid.Column="2" Background="{StaticResource SurfaceCardBrush}" CornerRadius="12"
+                            <Border Grid.Column="2" Background="{DynamicResource SurfaceCardBrush}" CornerRadius="12"
                                     Padding="10,8" VerticalAlignment="Center" BorderThickness="0">
                                 <Grid>
                                     <Grid.RowDefinitions>
@@ -895,55 +972,70 @@
                                 <Slider Grid.Row="1" Style="{StaticResource NexoSlider}"
                                         Value="{Binding Volume, Mode=TwoWay}" Margin="0,0,0,6"/>
 
-                                <!-- Row 2: Mute / Unmute Pill (#333333, Height 22px, CornerRadius 11) -->
-                                <Button Grid.Row="2" Style="{StaticResource PillButton}"
-                                        Command="{Binding ToggleMuteCommand}"
-                                        HorizontalAlignment="Left" Height="22" Padding="10,2">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Grid Width="11" Height="11" Margin="0,0,6,0">
-                                            <Path Data="{StaticResource SpeakerOnIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform">
-                                                <Path.Style>
-                                                    <Style TargetType="Path">
-                                                        <Setter Property="Visibility" Value="Visible"/>
+                                <!-- Row 2: Mute / Unmute Pill (Left) + Exit Nexo Pill (Right) -->
+                                <Grid Grid.Row="2">
+                                    <Button Style="{StaticResource PillButton}"
+                                            Command="{Binding ToggleMuteCommand}"
+                                            HorizontalAlignment="Left" Height="22" Padding="10,2">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Grid Width="11" Height="11" Margin="0,0,6,0">
+                                                <Path Data="{StaticResource SpeakerOnIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform">
+                                                    <Path.Style>
+                                                        <Style TargetType="Path">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Path.Style>
+                                                </Path>
+                                                <Path Data="{StaticResource SpeakerMuteIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform">
+                                                    <Path.Style>
+                                                        <Style TargetType="Path">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Path.Style>
+                                                </Path>
+                                            </Grid>
+                                            <TextBlock FontSize="10" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="Mute"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsMuted}" Value="True">
-                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Setter Property="Text" Value="Unmute"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </Path.Style>
-                                            </Path>
-                                            <Path Data="{StaticResource SpeakerMuteIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform">
-                                                <Path.Style>
-                                                    <Style TargetType="Path">
-                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsMuted}" Value="True">
-                                                                <Setter Property="Visibility" Value="Visible"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Path.Style>
-                                            </Path>
-                                        </Grid>
-                                        <TextBlock FontSize="10" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Text" Value="Mute"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsMuted}" Value="True">
-                                                            <Setter Property="Text" Value="Unmute"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </StackPanel>
-                                </Button>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Style="{StaticResource PillButton}"
+                                            Command="{Binding ExitAppCommand}"
+                                            HorizontalAlignment="Right" Height="22" Padding="10,2"
+                                            ToolTip="Keluar dari Nexo">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource ShutdownIcon}" Stroke="{StaticResource TextPrimaryBrush}"
+                                                  StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                  Width="10" Height="10" Stretch="Uniform" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Exit Nexo" FontSize="10" Foreground="{StaticResource TextPrimaryBrush}"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
                             </Grid>
 
                             <!-- Power Actions Card (#262626, CornerRadius 14) -->
-                            <Border Background="{StaticResource SurfaceCardBrush}" CornerRadius="14" Padding="8,12" BorderThickness="0">
+                            <Border Background="{DynamicResource SurfaceCardBrush}" CornerRadius="14" Padding="8,12" BorderThickness="0">
                                 <Grid>
                                     <UniformGrid Columns="4">
                                         <UniformGrid.Style>
@@ -1020,7 +1112,7 @@
                         </Grid.Style>
                         <StackPanel VerticalAlignment="Top" Margin="0,8,0,0">
                             <!-- Mode Switcher Card (#262626, CornerRadius 14) -->
-                            <Border Background="{StaticResource SurfaceCardBrush}" CornerRadius="14" Padding="8,14" BorderThickness="0">
+                            <Border Background="{DynamicResource SurfaceCardBrush}" CornerRadius="14" Padding="8,14" BorderThickness="0">
                                 <UniformGrid Columns="4">
                                     <!-- Performance (#E51919) -->
                                     <Button Style="{StaticResource DockNavButton}" Command="{Binding SetProfileCommand}" CommandParameter="performance" Padding="4">
@@ -1148,22 +1240,30 @@
                         </UniformGrid>
 
                         <!-- Draft Settings Editor -->
-                        <Border Grid.Row="1" Background="{StaticResource SurfaceCardBrush}" CornerRadius="10"
+                        <Border Grid.Row="1" Background="{DynamicResource SurfaceCardBrush}" CornerRadius="10"
                                 Padding="12,8" BorderThickness="0">
                             <Grid VerticalAlignment="Center">
                                 <!-- 1. Appearance -->
                                 <StackPanel Visibility="{Binding SettingsVM.IsAppearanceSelected, Converter={StaticResource BoolToVis}}">
-                                    <Grid Margin="0,3">
-                                        <TextBlock Text="Color Theme" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Matte Black (#050505)" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <Grid Margin="0,2">
+                                        <TextBlock Text="Color Mode" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
+                                                Command="{Binding SettingsVM.CycleColorModeCommand}"
+                                                Content="{Binding SettingsVM.DraftSettings.Theme.ColorMode}"/>
                                     </Grid>
-                                    <Grid Margin="0,3">
+                                    <Grid Margin="0,2">
+                                        <TextBlock Text="Custom Color" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
+                                                Command="{Binding SettingsVM.CycleCustomColorCommand}"
+                                                Content="{Binding SettingsVM.CustomColorLabel}"/>
+                                    </Grid>
+                                    <Grid Margin="0,2">
                                         <TextBlock Text="Corner Radius" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
                                         <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
                                                 Command="{Binding SettingsVM.CycleCornerRadiusCommand}"
                                                 Content="{Binding SettingsVM.DraftSettings.Theme.CornerRadius, StringFormat={}{0}px}"/>
                                     </Grid>
-                                    <Grid Margin="0,3">
+                                    <Grid Margin="0,2">
                                         <TextBlock Text="Opacity" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
                                         <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
                                                 Command="{Binding SettingsVM.CycleOpacityCommand}"
@@ -1173,11 +1273,19 @@
 
                                 <!-- 2. Position & Behavior -->
                                 <StackPanel Visibility="{Binding SettingsVM.IsPositionSelected, Converter={StaticResource BoolToVis}}">
-                                    <Grid Margin="0,4">
-                                        <TextBlock Text="Dock Position" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Right-Edge Vertical" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <Grid Margin="0,3">
+                                        <TextBlock Text="Dock Orientation" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
+                                                Command="{Binding SettingsVM.ToggleOrientationCommand}"
+                                                Content="{Binding SettingsVM.DraftSettings.Position.Orientation}"/>
                                     </Grid>
-                                    <Grid Margin="0,4">
+                                    <Grid Margin="0,3">
+                                        <TextBlock Text="Dock Side" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
+                                                Command="{Binding SettingsVM.CycleDockSideCommand}"
+                                                Content="{Binding SettingsVM.DraftSettings.Position.DockSide}"/>
+                                    </Grid>
+                                    <Grid Margin="0,3">
                                         <TextBlock Text="Auto-Hide Fullscreen" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
                                         <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
                                                 Command="{Binding SettingsVM.ToggleAutoHideCommand}"
@@ -1201,17 +1309,22 @@
 
                                 <!-- 4. System & Gaming -->
                                 <StackPanel Visibility="{Binding SettingsVM.IsSystemSelected, Converter={StaticResource BoolToVis}}">
-                                    <Grid Margin="0,4">
+                                    <Grid Margin="0,3">
                                         <TextBlock Text="Run on Windows Startup" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
                                         <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
                                                 Command="{Binding SettingsVM.ToggleRunOnStartupCommand}"
                                                 Content="{Binding SettingsVM.DraftSettings.System.RunOnStartup}"/>
                                     </Grid>
-                                    <Grid Margin="0,4">
+                                    <Grid Margin="0,3">
                                         <TextBlock Text="Default Gaming Profile" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
                                         <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
                                                 Command="{Binding SettingsVM.CycleGamingProfileCommand}"
                                                 Content="{Binding SettingsVM.DraftSettings.System.DefaultGamingProfile}"/>
+                                    </Grid>
+                                    <Grid Margin="0,3">
+                                        <TextBlock Text="Application" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
+                                                Command="{Binding ExitAppCommand}" Content="Exit Nexo"/>
                                     </Grid>
                                 </StackPanel>
                             </Grid>
@@ -1252,7 +1365,7 @@
                                     <TextBlock Text="{Binding WeatherCity}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11"/>
                                 </StackPanel>
                             </StackPanel>
-                            <Border Background="{StaticResource SurfaceCardBrush}" CornerRadius="10" Padding="10,8" BorderThickness="0">
+                            <Border Background="{DynamicResource SurfaceCardBrush}" CornerRadius="10" Padding="10,8" BorderThickness="0">
                                 <ItemsControl ItemsSource="{Binding WeatherForecast}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -1296,7 +1409,7 @@
                             <ItemsControl ItemsSource="{Binding ClipboardHistory}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type models:ClipboardItem}">
-                                        <Border Background="{StaticResource SurfaceCardBrush}" CornerRadius="8"
+                                        <Border Background="{DynamicResource SurfaceCardBrush}" CornerRadius="8"
                                                 Margin="0,0,0,4" Padding="10,7" Cursor="Hand" BorderThickness="0">
                                             <Border.InputBindings>
                                                 <MouseBinding MouseAction="LeftClick"
@@ -1343,7 +1456,7 @@
                                 </Style.Triggers>
                             </Style>
                         </Grid.Style>
-                        <Border Background="{StaticResource SurfaceCardBrush}" CornerRadius="10" Padding="4" BorderThickness="0">
+                        <Border Background="{DynamicResource SurfaceCardBrush}" CornerRadius="10" Padding="4" BorderThickness="0">
                             <TextBox Text="{Binding NoteText, UpdateSourceTrigger=PropertyChanged}"
                                      Background="Transparent" Foreground="{StaticResource TextPrimaryBrush}"
                                      FontSize="12" FontFamily="Segoe UI" BorderThickness="0"

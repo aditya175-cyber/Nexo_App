@@ -3,8 +3,10 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using WinIsland.UI.Models;
+using WinIsland.UI.Services;
 using WinIsland.UI.ViewModels;
 
 namespace WinIsland.UI.Views;
@@ -23,7 +25,7 @@ public partial class IslandWindow : Window
     private const double MusicCompactWidth = 54;
     private const double MusicCompactHeight = 245;
 
-    private const double EdgeMargin = 0; // Flush to right edge
+    private const double EdgeMargin = 0;
     private const double ExpandedWidth = 430;
     private const double ExpandedHeight = 230;
     private static readonly TimeSpan AnimDuration = TimeSpan.FromMilliseconds(300);
@@ -77,15 +79,57 @@ public partial class IslandWindow : Window
         return IntPtr.Zero;
     }
 
-    private (double Width, double Height) GetCurrentCompactSize() => _viewModel.CompactMode switch
-    {
-        CompactMode.AI => (AiCompactWidth, AiCompactHeight),
-        CompactMode.Music => (MusicCompactWidth, MusicCompactHeight),
-        _ => (NormalCompactWidth, NormalCompactHeight)
-    };
+    private PositionSettings Pos => _viewModel.SettingsVM.CurrentSettings.Position;
+    private bool IsHorizontal => Pos.Orientation.Equals("Horizontal", StringComparison.OrdinalIgnoreCase);
 
-    private static double DockLeft(double w) => SystemParameters.WorkArea.Right - w - EdgeMargin;
-    private static double DockTop(double h) => SystemParameters.WorkArea.Top + (SystemParameters.WorkArea.Height - h) / 2;
+    private (double Width, double Height) GetCurrentCompactSize()
+    {
+        var (w, h) = _viewModel.CompactMode switch
+        {
+            CompactMode.AI => (AiCompactWidth, AiCompactHeight),
+            CompactMode.Music => (MusicCompactWidth, MusicCompactHeight),
+            _ => (NormalCompactWidth, NormalCompactHeight)
+        };
+        return IsHorizontal ? (h, w) : (w, h);
+    }
+
+    private double DockLeft(double w)
+    {
+        var wa = SystemParameters.WorkArea;
+        if (IsHorizontal)
+        {
+            return Pos.DockSide switch
+            {
+                "Left" => wa.Left + EdgeMargin,
+                "Right" => wa.Right - w - EdgeMargin,
+                _ => wa.Left + (wa.Width - w) / 2
+            };
+        }
+
+        return Pos.DockSide.Equals("Left", StringComparison.OrdinalIgnoreCase)
+            ? wa.Left + EdgeMargin
+            : wa.Right - w - EdgeMargin;
+    }
+
+    private double DockTop(double h)
+    {
+        var wa = SystemParameters.WorkArea;
+        if (IsHorizontal)
+        {
+            return wa.Top + EdgeMargin;
+        }
+        return wa.Top + (wa.Height - h) / 2;
+    }
+
+    private CornerRadius GetCornerRadius(double r)
+    {
+        if (IsHorizontal)
+            return new CornerRadius(0, 0, r, r);
+
+        return Pos.DockSide.Equals("Left", StringComparison.OrdinalIgnoreCase)
+            ? new CornerRadius(0, r, r, 0)
+            : new CornerRadius(r, 0, 0, r);
+    }
 
     private void PositionWindow(double width, double height)
     {
@@ -97,9 +141,28 @@ public partial class IslandWindow : Window
 
     private void ApplyAppearance(AppSettings settings)
     {
+        var surfaceColor = ThemeHelper.ResolveSurfaceColor(settings.Theme.ColorMode, settings.Theme.SurfaceColor);
+        var cardColor = ThemeHelper.ResolveCardColor(surfaceColor);
+
+        if (Application.Current != null)
+        {
+            Application.Current.Resources["SurfacePrimaryBrush"] = new SolidColorBrush(surfaceColor);
+            Application.Current.Resources["SurfaceCardBrush"] = new SolidColorBrush(cardColor);
+        }
+
         double radius = Math.Clamp(settings.Theme.CornerRadius, 8, 22);
-        IslandBorder.CornerRadius = new CornerRadius(radius, 0, 0, radius);
+        IslandBorder.CornerRadius = GetCornerRadius(radius);
         IslandBorder.Opacity = Math.Clamp(settings.Theme.Opacity, 0.7, 1.0);
+
+        if (_isExpanded)
+        {
+            AnimateDimensions(ExpandedWidth, ExpandedHeight);
+        }
+        else
+        {
+            var (w, h) = GetCurrentCompactSize();
+            AnimateDimensions(w, h);
+        }
     }
 
     private void UpdateCompactView()
@@ -142,7 +205,6 @@ public partial class IslandWindow : Window
             return;
         }
 
-        // Only Normal Telemetry Pill expands on generic click; AI Dock stays vertical unless its Nexo logo is clicked
         if (!_isExpanded && _viewModel.CompactMode == CompactMode.Normal)
         {
             ExpandToHome();
@@ -194,7 +256,7 @@ public partial class IslandWindow : Window
         ExpandedView.IsHitTestVisible = true;
 
         var r = Math.Clamp(_viewModel.SettingsVM.CurrentSettings.Theme.CornerRadius, 12, 20);
-        IslandBorder.CornerRadius = new CornerRadius(r, 0, 0, r);
+        IslandBorder.CornerRadius = GetCornerRadius(r);
 
         AnimateDimensions(ExpandedWidth, ExpandedHeight);
     }
@@ -219,7 +281,7 @@ public partial class IslandWindow : Window
         CompactView.IsHitTestVisible = true;
 
         var r = Math.Clamp(_viewModel.SettingsVM.CurrentSettings.Theme.CornerRadius, 8, 18);
-        IslandBorder.CornerRadius = new CornerRadius(r, 0, 0, r);
+        IslandBorder.CornerRadius = GetCornerRadius(r);
 
         var (targetW, targetH) = GetCurrentCompactSize();
         AnimateDimensions(targetW, targetH, () =>
