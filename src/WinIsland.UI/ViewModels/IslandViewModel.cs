@@ -1,32 +1,66 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
-using System.Text;
-using System.Text.Json;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using WinIsland.UI.Models;
 using WinIsland.UI.Services;
 
 namespace WinIsland.UI.ViewModels;
 
+public enum CompactMode { Normal, AI, Music }
+
 public class IslandViewModel : BaseViewModel, IDisposable
 {
     // ── Services & timers ───────────────────────────────────
     private readonly DispatcherTimer _clockTimer;
-    private readonly DispatcherTimer _timerTick;
-    private readonly DispatcherTimer _stopwatchTick;
     private readonly DispatcherTimer _noteSaveTimer;
     private readonly WebSocketClient _wsClient;
     private readonly AudioService _audioService;
     private readonly MediaService _mediaService;
-    private readonly Stopwatch _stopwatch = new();
 
-    private TimeSpan _timerRemaining;
-    private TimeSpan _timerTotal = TimeSpan.FromMinutes(25);
     private bool _isVolumeFromPoll;
     private int _pollCounter;
+
+    public SettingsViewModel SettingsVM { get; } = new();
+
+    public event Action<CompactMode>? RequestCompactDock;
+    public event Action<AppSettings>? RequestApplyAppearance;
+
+    // ╔════════════════════════════════════════════════════════╗
+    // ║                   COMPACT MODE                        ║
+    // ╚════════════════════════════════════════════════════════╝
+    private CompactMode _compactMode = CompactMode.Normal;
+    public CompactMode CompactMode
+    {
+        get => _compactMode;
+        set
+        {
+            if (SetProperty(ref _compactMode, value))
+            {
+                OnPropertyChanged(nameof(CompactMode));
+                OnPropertyChanged(nameof(IsCompactNormal));
+                OnPropertyChanged(nameof(IsCompactAi));
+                OnPropertyChanged(nameof(IsCompactMusic));
+            }
+        }
+    }
+
+    public bool IsCompactNormal => CompactMode == CompactMode.Normal;
+    public bool IsCompactAi => CompactMode == CompactMode.AI;
+    public bool IsCompactMusic => CompactMode == CompactMode.Music;
+
+    public RelayCommand SetCompactModeCommand { get; }
+    public RelayCommand SwitchToNormalCommand { get; }
+    public RelayCommand SwitchToAiCommand { get; }
+    public RelayCommand SwitchToMusicCommand { get; }
+    public RelayCommand OpenAiDockCommand { get; }
+    public RelayCommand OpenMusicDockCommand { get; }
 
     // ╔════════════════════════════════════════════════════════╗
     // ║                   NAVIGATION                          ║
@@ -35,23 +69,33 @@ public class IslandViewModel : BaseViewModel, IDisposable
     public string CurrentPage
     {
         get => _currentPage;
-        set { if (SetProperty(ref _currentPage, value)) { OnPropertyChanged(nameof(IsOnHomePage)); OnPropertyChanged(nameof(PageTitle)); } }
+        set
+        {
+            if (SetProperty(ref _currentPage, value))
+            {
+                PendingPower = "";
+                OnPropertyChanged(nameof(IsOnHomePage));
+                OnPropertyChanged(nameof(PageTitle));
+                OnPropertyChanged(nameof(HeaderIcon));
+            }
+        }
     }
     public bool IsOnHomePage => CurrentPage == "home";
     public string PageTitle => CurrentPage switch
     {
-        "music" => "Music",
-        "timer" => "Timer",
-        "controls" => "Controls",
+        "controls" => "Control",
         "clipboard" => "Clipboard",
         "notes" => "Notes",
-        "texttool" => "Text Tool",
-        "calendar" => "Calendar",
-        _ => ""
+        "gaming" => "Gaming",
+        "weather" => "Weather",
+        "ai" => "AI",
+        "settings" => "Settings",
+        _ => "NEXA"
     };
 
     public RelayCommand NavigateCommand { get; }
     public RelayCommand NavigateHomeCommand { get; }
+    public RelayCommand OpenUrlCommand { get; }
 
     // ╔════════════════════════════════════════════════════════╗
     // ║                   CLOCK                               ║
@@ -70,29 +114,55 @@ public class IslandViewModel : BaseViewModel, IDisposable
     public double CpuUsage
     {
         get => _cpuUsage;
-        set { if (SetProperty(ref _cpuUsage, value)) { OnPropertyChanged(nameof(CpuUsageText)); OnPropertyChanged(nameof(CpuDecimal)); OnPropertyChanged(nameof(CompactStatus)); } }
+        set
+        {
+            if (SetProperty(ref _cpuUsage, value))
+            {
+                OnPropertyChanged(nameof(CpuUsageText));
+                OnPropertyChanged(nameof(CpuDecimal));
+                OnPropertyChanged(nameof(CpuRing));
+                OnPropertyChanged(nameof(CompactStatus));
+                OnPropertyChanged(nameof(IsCpuHigh));
+            }
+        }
     }
     public double RamUsage
     {
         get => _ramUsage;
-        set { if (SetProperty(ref _ramUsage, value)) { OnPropertyChanged(nameof(RamUsageText)); OnPropertyChanged(nameof(RamDecimal)); } }
+        set
+        {
+            if (SetProperty(ref _ramUsage, value))
+            {
+                OnPropertyChanged(nameof(RamUsageText));
+                OnPropertyChanged(nameof(RamDecimal));
+                OnPropertyChanged(nameof(RamRing));
+                OnPropertyChanged(nameof(IsRamMed));
+            }
+        }
     }
     public double RamUsedGb { get => _ramUsedGb; set => SetProperty(ref _ramUsedGb, value); }
     public double RamTotalGb { get => _ramTotalGb; set => SetProperty(ref _ramTotalGb, value); }
     public bool IsConnected { get => _isConnected; set => SetProperty(ref _isConnected, value); }
 
-    public string CpuUsageText => IsConnected ? $"{CpuUsage:F0}%" : "···";
-    public string RamUsageText => IsConnected ? $"{RamUsage:F0}%" : "···";
+    public bool IsCpuHigh => CpuUsage >= 80;
+    public bool IsRamMed => RamUsage >= 50;
+
+    public string CpuUsageText => IsConnected ? $"{CpuUsage:F0}%" : "0%";
+    public string RamUsageText => IsConnected ? $"{RamUsage:F0}%" : "0%";
     public double CpuDecimal => Math.Clamp(CpuUsage / 100.0, 0, 1);
     public double RamDecimal => Math.Clamp(RamUsage / 100.0, 0, 1);
 
-    // ── Compact status (context-aware) ──────────────────────
+    // Cincin 56px, stroke 5: keliling = π·(56−5)/5 satuan StrokeThickness = 32.04
+    // Cincin 28px, stroke 2.5: keliling = π·(28−2.5)/2.5 = 32.04
+    private const double RingUnits = 32.04;
+    public DoubleCollection CpuRing => new() { CpuDecimal * RingUnits, RingUnits };
+    public DoubleCollection RamRing => new() { RamDecimal * RingUnits, RingUnits };
+
     public string CompactStatus
     {
         get
         {
-            if (_isTimerRunning) return $"⏱ {TimerDisplay}";
-            if (_hasActiveMedia && _isMediaPlaying) return $"♪ {_mediaArtist}";
+            if (_hasActiveMedia && _isMediaPlaying) return "♪";
             return CpuUsageText;
         }
     }
@@ -101,9 +171,12 @@ public class IslandViewModel : BaseViewModel, IDisposable
     // ║                   MEDIA                               ║
     // ╚════════════════════════════════════════════════════════╝
     private string _mediaTitle = "Not Playing";
-    private string _mediaArtist = "";
+    private string _mediaArtist = "Nexo Player";
     private bool _isMediaPlaying;
     private bool _hasActiveMedia;
+    private ImageSource? _mediaThumbnail;
+    private bool _isSpotifySource = true;
+    private bool _isYouTubeSource;
 
     public string MediaTitle
     {
@@ -122,47 +195,41 @@ public class IslandViewModel : BaseViewModel, IDisposable
     }
     public bool HasActiveMedia { get => _hasActiveMedia; set => SetProperty(ref _hasActiveMedia, value); }
 
+    public ImageSource? MediaThumbnail
+    {
+        get => _mediaThumbnail;
+        set
+        {
+            if (SetProperty(ref _mediaThumbnail, value))
+            {
+                OnPropertyChanged(nameof(HasMediaThumbnail));
+                OnPropertyChanged(nameof(NoMediaThumbnail));
+            }
+        }
+    }
+
+    public bool HasMediaThumbnail => MediaThumbnail != null;
+    public bool NoMediaThumbnail => MediaThumbnail == null;
+
+    public bool IsSpotifySource
+    {
+        get => _isSpotifySource;
+        set => SetProperty(ref _isSpotifySource, value);
+    }
+
+    public bool IsYouTubeSource
+    {
+        get => _isYouTubeSource;
+        set => SetProperty(ref _isYouTubeSource, value);
+    }
+
     // Pause ⏸ : Play ▶
     public string PlayPauseIcon => IsMediaPlaying ? "\uE769" : "\uE768";
 
     public RelayCommand PlayPauseCommand { get; }
     public RelayCommand NextTrackCommand { get; }
     public RelayCommand PrevTrackCommand { get; }
-
-    // ╔════════════════════════════════════════════════════════╗
-    // ║                   TIMER                               ║
-    // ╚════════════════════════════════════════════════════════╝
-    private string _timerDisplay = "25:00";
-    private bool _isTimerRunning;
-
-    public string TimerDisplay { get => _timerDisplay; set => SetProperty(ref _timerDisplay, value); }
-    public bool IsTimerRunning
-    {
-        get => _isTimerRunning;
-        set { if (SetProperty(ref _isTimerRunning, value)) { OnPropertyChanged(nameof(TimerButtonText)); OnPropertyChanged(nameof(CompactStatus)); } }
-    }
-    public string TimerButtonText => IsTimerRunning ? "Pause" : "Start";
-
-    public RelayCommand ToggleTimerCommand { get; }
-    public RelayCommand ResetTimerCommand { get; }
-    public RelayCommand SetTimerPresetCommand { get; }
-
-    // ╔════════════════════════════════════════════════════════╗
-    // ║                 STOPWATCH                             ║
-    // ╚════════════════════════════════════════════════════════╝
-    private string _stopwatchDisplay = "00:00.00";
-    private bool _isStopwatchRunning;
-
-    public string StopwatchDisplay { get => _stopwatchDisplay; set => SetProperty(ref _stopwatchDisplay, value); }
-    public bool IsStopwatchRunning
-    {
-        get => _isStopwatchRunning;
-        set { if (SetProperty(ref _isStopwatchRunning, value)) OnPropertyChanged(nameof(StopwatchButtonText)); }
-    }
-    public string StopwatchButtonText => IsStopwatchRunning ? "Stop" : "Start";
-
-    public RelayCommand ToggleStopwatchCommand { get; }
-    public RelayCommand ResetStopwatchCommand { get; }
+    public RelayCommand FocusPlayerCommand { get; }
 
     // ╔════════════════════════════════════════════════════════╗
     // ║                   VOLUME                              ║
@@ -187,26 +254,87 @@ public class IslandViewModel : BaseViewModel, IDisposable
     public bool IsMuted
     {
         get => _isMuted;
-        set { if (SetProperty(ref _isMuted, value)) { OnPropertyChanged(nameof(VolumeIcon)); OnPropertyChanged(nameof(MuteButtonText)); OnPropertyChanged(nameof(MuteButtonIcon)); } }
+        set { if (SetProperty(ref _isMuted, value)) { OnPropertyChanged(nameof(VolumeIcon)); } }
     }
 
     public string VolumeText => $"{Volume:F0}%";
     public string VolumeIcon => IsMuted || Volume < 1 ? "\uE74F" : Volume < 33 ? "\uE993" : Volume < 66 ? "\uE994" : "\uE995";
-    public string MuteButtonText => IsMuted ? "Unmute" : "Mute";
-    public string MuteButtonIcon => IsMuted ? "\uE74F" : "\uE767";
 
     public RelayCommand ToggleMuteCommand { get; }
 
     // ╔════════════════════════════════════════════════════════╗
+    // ║                   WEATHER                             ║
+    // ╚════════════════════════════════════════════════════════╝
+    private string _weatherCity = "", _weatherTemp = "", _weatherStatus = "";
+    private Geometry? _weatherIcon;
+    public string WeatherCity { get => _weatherCity; set => SetProperty(ref _weatherCity, value); }
+    public string WeatherTemp { get => _weatherTemp; set => SetProperty(ref _weatherTemp, value); }
+    public string WeatherStatus { get => _weatherStatus; set => SetProperty(ref _weatherStatus, value); }
+    public Geometry? WeatherIcon { get => _weatherIcon; set => SetProperty(ref _weatherIcon, value); }
+    public ObservableCollection<ForecastItem> WeatherForecast { get; } = new();
+
+    private static Geometry? IconFor(string key) => Application.Current.TryFindResource("WeatherIcon_" + key) as Geometry;
+
+    private void ApplyWeather(WeatherData w)
+    {
+        if (!w.Ok) { WeatherStatus = w.Error ?? "Weather unavailable"; return; }
+        WeatherStatus = "";
+        WeatherCity = w.City;
+        WeatherTemp = $"{w.Temp}°";
+        WeatherIcon = IconFor(w.Icon);
+        WeatherForecast.Clear();
+        foreach (var f in w.Forecast)
+            WeatherForecast.Add(new ForecastItem { Time = f.Time, Temp = $"{f.Temp}°", Icon = IconFor(f.Icon) });
+    }
+
+    private async Task RequestWeather()
+    {
+        if (!IsConnected) { WeatherStatus = "Backend not connected"; return; }
+        if (WeatherCity == "") WeatherStatus = "Loading…";
+        try { await _wsClient.SendAsync(new { type = "get_weather" }); }
+        catch { WeatherStatus = "Backend not connected"; }
+    }
+
+    // ╔════════════════════════════════════════════════════════╗
+    // ║                GAMING PROFILES                        ║
+    // ╚════════════════════════════════════════════════════════╝
+    private string? _activeProfile = "default";
+    private string _profileError = "";
+    public string? ActiveProfile
+    {
+        get => _activeProfile;
+        set
+        {
+            if (!SetProperty(ref _activeProfile, value)) return;
+            OnPropertyChanged(nameof(IsPerformance));
+            OnPropertyChanged(nameof(IsQuality));
+            OnPropertyChanged(nameof(IsSaving));
+            OnPropertyChanged(nameof(IsDefault));
+        }
+    }
+    public string ProfileError { get => _profileError; set => SetProperty(ref _profileError, value); }
+    public bool IsPerformance => ActiveProfile == "performance";
+    public bool IsQuality => ActiveProfile == "quality";
+    public bool IsSaving => ActiveProfile == "saving";
+    public bool IsDefault => ActiveProfile == "default" || string.IsNullOrEmpty(ActiveProfile);
+    public RelayCommand SetProfileCommand { get; }
+
+    // ╔════════════════════════════════════════════════════════╗
     // ║                   POWER                               ║
     // ╚════════════════════════════════════════════════════════╝
+    private string _pendingPower = "";
+    public string PendingPower { get => _pendingPower; set { if (SetProperty(ref _pendingPower, value)) OnPropertyChanged(nameof(IsPowerPending)); } }
+    public bool IsPowerPending => PendingPower != "";
+    public RelayCommand ConfirmPowerCommand { get; }
+    public RelayCommand CancelPowerCommand { get; }
+
     public RelayCommand LockCommand { get; }
     public RelayCommand SleepCommand { get; }
     public RelayCommand RestartCommand { get; }
     public RelayCommand ShutdownCommand { get; }
 
     // ╔════════════════════════════════════════════════════════╗
-    // ║                 CLIPBOARD (Phase 3)                   ║
+    // ║                 CLIPBOARD                             ║
     // ╚════════════════════════════════════════════════════════╝
     private bool _isSettingClipboard;
     public ObservableCollection<ClipboardItem> ClipboardHistory { get; } = new();
@@ -216,7 +344,7 @@ public class IslandViewModel : BaseViewModel, IDisposable
     public RelayCommand ClearClipboardCommand { get; }
 
     // ╔════════════════════════════════════════════════════════╗
-    // ║                   NOTES (Phase 3)                     ║
+    // ║                   NOTES                               ║
     // ╚════════════════════════════════════════════════════════╝
     private string _noteText = "";
     public string NoteText
@@ -233,37 +361,6 @@ public class IslandViewModel : BaseViewModel, IDisposable
     }
 
     // ╔════════════════════════════════════════════════════════╗
-    // ║                TEXT TOOL (Phase 3)                    ║
-    // ╚════════════════════════════════════════════════════════╝
-    private string _textInput = "";
-    private string _textResult = "";
-
-    public string TextInput { get => _textInput; set => SetProperty(ref _textInput, value); }
-    public string TextResult { get => _textResult; set => SetProperty(ref _textResult, value); }
-
-    public RelayCommand TextUpperCommand { get; }
-    public RelayCommand TextLowerCommand { get; }
-    public RelayCommand TextTitleCommand { get; }
-    public RelayCommand TextCountCommand { get; }
-    public RelayCommand TextJsonCommand { get; }
-    public RelayCommand TextBase64EncCommand { get; }
-    public RelayCommand TextBase64DecCommand { get; }
-    public RelayCommand TextCopyResultCommand { get; }
-    public RelayCommand TextFromClipboardCommand { get; }
-
-    // ╔════════════════════════════════════════════════════════╗
-    // ║                 CALENDAR (Phase 3)                    ║
-    // ╚════════════════════════════════════════════════════════╝
-    private DateTime _calendarMonth;
-    private string _calendarTitle = "";
-
-    public ObservableCollection<CalendarDay> CalendarDays { get; } = new();
-    public string CalendarTitle { get => _calendarTitle; set => SetProperty(ref _calendarTitle, value); }
-
-    public RelayCommand CalendarPrevCommand { get; }
-    public RelayCommand CalendarNextCommand { get; }
-
-    // ╔════════════════════════════════════════════════════════╗
     // ║                 CONSTRUCTOR                           ║
     // ╚════════════════════════════════════════════════════════╝
     public IslandViewModel()
@@ -271,31 +368,29 @@ public class IslandViewModel : BaseViewModel, IDisposable
         // --- Services ---
         _wsClient = new WebSocketClient();
         _wsClient.OnSystemDataReceived += OnSystemData;
+        _wsClient.OnProfileReceived += r => Application.Current.Dispatcher.BeginInvoke(() =>
+        {
+            ActiveProfile = r.Profile;
+            ProfileError = r.Ok ? "" : r.Error ?? "Failed";
+        });
+        _wsClient.OnWeatherReceived += w => Application.Current.Dispatcher.BeginInvoke(() => ApplyWeather(w));
         _wsClient.OnConnectionChanged += c =>
             Application.Current.Dispatcher.BeginInvoke(() => IsConnected = c);
 
         _audioService = new AudioService();
+        _audioService.VolumeChanged += OnAudioVolumeChanged;
 
         _mediaService = new MediaService();
         _mediaService.OnMediaChanged += OnMediaChanged;
+
+        SettingsVM.SettingsApplied += s => RequestApplyAppearance?.Invoke(s);
 
         // --- Timers ---
         _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         _clockTimer.Tick += (_, _) => OnClockTick();
 
-        _timerTick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
-        _timerTick.Tick += (_, _) => OnTimerTick();
-
-        _stopwatchTick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
-        _stopwatchTick.Tick += (_, _) =>
-            StopwatchDisplay = _stopwatch.Elapsed.ToString(@"mm\:ss\.ff");
-
         _noteSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _noteSaveTimer.Tick += (_, _) => { _noteSaveTimer.Stop(); SaveNotes(); };
-
-        // --- Initial state ---
-        _timerRemaining = _timerTotal;
-        UpdateTimerDisplay();
 
         if (_audioService.IsAvailable)
         {
@@ -303,27 +398,50 @@ public class IslandViewModel : BaseViewModel, IDisposable
             _isMuted = _audioService.GetMute();
         }
 
-        // Calendar init
-        _calendarMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-        BuildCalendar();
+        // --- Compact Commands ---
+        SetCompactModeCommand = new RelayCommand(p =>
+        {
+            if (p is string s && Enum.TryParse<CompactMode>(s, true, out var m))
+                CompactMode = m;
+        });
+        SwitchToNormalCommand = new RelayCommand(() => CompactMode = CompactMode.Normal);
+        SwitchToAiCommand = new RelayCommand(() => CompactMode = CompactMode.AI);
+        SwitchToMusicCommand = new RelayCommand(() => CompactMode = CompactMode.Music);
 
-        // --- Commands (Phase 1-2) ---
-        NavigateCommand = new RelayCommand(p => CurrentPage = p?.ToString() ?? "home");
+        OpenAiDockCommand = new RelayCommand(() => RequestCompactDock?.Invoke(CompactMode.AI));
+        OpenMusicDockCommand = new RelayCommand(() => RequestCompactDock?.Invoke(CompactMode.Music));
+
+        // --- Navigation Commands ---
+        NavigateCommand = new RelayCommand(p =>
+        {
+            CurrentPage = p?.ToString() ?? "home";
+            if (CurrentPage == "weather") _ = RequestWeather();
+        });
         NavigateHomeCommand = new RelayCommand(() => CurrentPage = "home");
 
         PlayPauseCommand = new RelayCommand(() => { _ = SafeMedia(_mediaService.PlayPauseAsync, SystemService.MediaPlayPause); });
         NextTrackCommand = new RelayCommand(() => { _ = SafeMedia(_mediaService.NextAsync, SystemService.MediaNext); });
         PrevTrackCommand = new RelayCommand(() => { _ = SafeMedia(_mediaService.PreviousAsync, SystemService.MediaPrevious); });
-
-        ToggleTimerCommand = new RelayCommand(ToggleTimer);
-        ResetTimerCommand = new RelayCommand(ResetTimer);
-        SetTimerPresetCommand = new RelayCommand(p =>
+        FocusPlayerCommand = new RelayCommand(() =>
         {
-            if (int.TryParse(p?.ToString(), out int m)) SetTimerPreset(m);
+            bool useYt = HasActiveMedia
+                ? IsYouTubeSource
+                : SettingsVM.CurrentSettings.Shortcuts.DefaultMusicPlayer.Contains("YouTube", StringComparison.OrdinalIgnoreCase);
+            _mediaService.FocusOrLaunchPlayer(useYt);
         });
 
-        ToggleStopwatchCommand = new RelayCommand(ToggleStopwatch);
-        ResetStopwatchCommand = new RelayCommand(ResetStopwatch);
+        SetProfileCommand = new RelayCommand(async p =>
+        {
+            if (!IsConnected) { ProfileError = "Backend not connected"; return; }
+            try { await _wsClient.SendAsync(new { type = "set_profile", profile = p?.ToString() }); }
+            catch { ProfileError = "Backend not connected"; }
+        });
+
+        OpenUrlCommand = new RelayCommand(p =>
+        {
+            try { Process.Start(new ProcessStartInfo(p?.ToString() ?? "") { UseShellExecute = true }); }
+            catch { /* browser default start failure */ }
+        });
 
         ToggleMuteCommand = new RelayCommand(() =>
         {
@@ -333,10 +451,18 @@ public class IslandViewModel : BaseViewModel, IDisposable
 
         LockCommand = new RelayCommand(SystemService.Lock);
         SleepCommand = new RelayCommand(SystemService.Sleep);
-        RestartCommand = new RelayCommand(SystemService.Restart);
-        ShutdownCommand = new RelayCommand(SystemService.Shutdown);
+        RestartCommand = new RelayCommand(() => PendingPower = "Restart");
+        ShutdownCommand = new RelayCommand(() => PendingPower = "Shutdown");
+        CancelPowerCommand = new RelayCommand(() => PendingPower = "");
+        ConfirmPowerCommand = new RelayCommand(() =>
+        {
+            var action = PendingPower;
+            PendingPower = "";
+            if (action == "Restart") SystemService.Restart();
+            else if (action == "Shutdown") SystemService.Shutdown();
+        });
 
-        // --- Commands (Phase 3 — Clipboard) ---
+        // --- Clipboard Commands ---
         PasteClipboardItemCommand = new RelayCommand(p =>
         {
             if (p is ClipboardItem item)
@@ -358,62 +484,16 @@ public class IslandViewModel : BaseViewModel, IDisposable
             ClipboardHistory.Clear();
             foreach (var p in pinned) ClipboardHistory.Add(p);
         });
+    }
 
-        // --- Commands (Phase 3 — Text Tool) ---
-        TextUpperCommand = new RelayCommand(() => TextResult = TextInput.ToUpperInvariant());
-        TextLowerCommand = new RelayCommand(() => TextResult = TextInput.ToLowerInvariant());
-        TextTitleCommand = new RelayCommand(() => TextResult = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(TextInput.ToLower()));
-        TextCountCommand = new RelayCommand(() =>
+    private void OnAudioVolumeChanged(float vol, bool muted)
+    {
+        Application.Current?.Dispatcher?.BeginInvoke(() =>
         {
-            var text = TextInput;
-            var words = string.IsNullOrWhiteSpace(text) ? 0 : text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
-            var chars = text.Length;
-            var lines = text.Split('\n').Length;
-            TextResult = $"Words: {words}\nCharacters: {chars}\nLines: {lines}";
-        });
-        TextJsonCommand = new RelayCommand(() =>
-        {
-            try
-            {
-                using var doc = JsonDocument.Parse(TextInput);
-                TextResult = JsonSerializer.Serialize(doc.RootElement, new JsonSerializerOptions { WriteIndented = true });
-            }
-            catch (Exception ex) { TextResult = $"Invalid JSON: {ex.Message}"; }
-        });
-        TextBase64EncCommand = new RelayCommand(() =>
-        {
-            try { TextResult = Convert.ToBase64String(Encoding.UTF8.GetBytes(TextInput)); }
-            catch (Exception ex) { TextResult = $"Error: {ex.Message}"; }
-        });
-        TextBase64DecCommand = new RelayCommand(() =>
-        {
-            try { TextResult = Encoding.UTF8.GetString(Convert.FromBase64String(TextInput.Trim())); }
-            catch (Exception ex) { TextResult = $"Invalid Base64: {ex.Message}"; }
-        });
-        TextCopyResultCommand = new RelayCommand(() =>
-        {
-            if (!string.IsNullOrEmpty(TextResult))
-            {
-                _isSettingClipboard = true;
-                try { Clipboard.SetText(TextResult); } catch { }
-                _isSettingClipboard = false;
-            }
-        });
-        TextFromClipboardCommand = new RelayCommand(() =>
-        {
-            try { if (Clipboard.ContainsText()) TextInput = Clipboard.GetText(); } catch { }
-        });
-
-        // --- Commands (Phase 3 — Calendar) ---
-        CalendarPrevCommand = new RelayCommand(() =>
-        {
-            _calendarMonth = _calendarMonth.AddMonths(-1);
-            BuildCalendar();
-        });
-        CalendarNextCommand = new RelayCommand(() =>
-        {
-            _calendarMonth = _calendarMonth.AddMonths(1);
-            BuildCalendar();
+            _isVolumeFromPoll = true;
+            Volume = Math.Round(vol * 100);
+            IsMuted = muted;
+            _isVolumeFromPoll = false;
         });
     }
 
@@ -430,10 +510,33 @@ public class IslandViewModel : BaseViewModel, IDisposable
         _ = Task.Run(() => _wsClient.ConnectAsync());
 
         try { await _mediaService.InitializeAsync(); }
-        catch { /* SMTC unavailable — media buttons will use keyboard fallback */ }
+        catch { /* SMTC unavailable */ }
     }
 
     public void NavigateToHome() => CurrentPage = "home";
+
+    public void CycleCompactMode()
+    {
+        CompactMode = CompactMode switch
+        {
+            CompactMode.Normal => CompactMode.AI,
+            CompactMode.AI => CompactMode.Music,
+            CompactMode.Music => CompactMode.Normal,
+            _ => CompactMode.Normal
+        };
+    }
+
+    public Geometry? HeaderIcon => CurrentPage switch
+    {
+        "controls" => Application.Current.TryFindResource("ControlIcon") as Geometry,
+        "gaming" => Application.Current.TryFindResource("GamingIcon") as Geometry,
+        "settings" => Application.Current.TryFindResource("SettingsIcon") as Geometry,
+        "weather" => Application.Current.TryFindResource("WeatherIcon") as Geometry,
+        "clipboard" => Application.Current.TryFindResource("ClipboardIcon") as Geometry,
+        "notes" => Application.Current.TryFindResource("NotesIcon") as Geometry,
+        "ai" => Application.Current.TryFindResource("AiIcon") as Geometry,
+        _ => null
+    };
 
     // ╔════════════════════════════════════════════════════════╗
     // ║               CLOCK & POLLING                         ║
@@ -466,7 +569,7 @@ public class IslandViewModel : BaseViewModel, IDisposable
             var muted = _audioService.GetMute();
             if (muted != IsMuted) IsMuted = muted;
         }
-        catch { /* audio device may change */ }
+        catch { }
     }
 
     // ╔════════════════════════════════════════════════════════╗
@@ -474,7 +577,7 @@ public class IslandViewModel : BaseViewModel, IDisposable
     // ╚════════════════════════════════════════════════════════╝
     private void OnSystemData(SystemData data)
     {
-        Application.Current.Dispatcher.BeginInvoke(() =>
+        Application.Current?.Dispatcher?.BeginInvoke(() =>
         {
             CpuUsage = data.Cpu;
             RamUsage = data.Ram;
@@ -488,12 +591,36 @@ public class IslandViewModel : BaseViewModel, IDisposable
     // ╚════════════════════════════════════════════════════════╝
     private void OnMediaChanged(MediaInfo info)
     {
-        Application.Current.Dispatcher.BeginInvoke(() =>
+        Application.Current?.Dispatcher?.BeginInvoke(() =>
         {
             HasActiveMedia = !string.IsNullOrEmpty(info.Title);
             MediaTitle = HasActiveMedia ? info.Title : "Not Playing";
-            MediaArtist = info.Artist;
+            MediaArtist = string.IsNullOrEmpty(info.Artist) ? "Nexo Player" : info.Artist;
             IsMediaPlaying = info.State == PlaybackState.Playing;
+            IsSpotifySource = info.IsSpotify;
+            IsYouTubeSource = info.IsYouTube;
+
+            if (info.ThumbnailBytes != null && info.ThumbnailBytes.Length > 0)
+            {
+                try
+                {
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.StreamSource = new MemoryStream(info.ThumbnailBytes);
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.EndInit();
+                    bmp.Freeze();
+                    MediaThumbnail = bmp;
+                }
+                catch
+                {
+                    MediaThumbnail = null;
+                }
+            }
+            else
+            {
+                MediaThumbnail = null;
+            }
         });
     }
 
@@ -504,91 +631,7 @@ public class IslandViewModel : BaseViewModel, IDisposable
     }
 
     // ╔════════════════════════════════════════════════════════╗
-    // ║                    TIMER                              ║
-    // ╚════════════════════════════════════════════════════════╝
-    private void ToggleTimer()
-    {
-        if (IsTimerRunning)
-        {
-            _timerTick.Stop();
-            IsTimerRunning = false;
-        }
-        else
-        {
-            if (_timerRemaining <= TimeSpan.Zero)
-            {
-                _timerRemaining = _timerTotal;
-                UpdateTimerDisplay();
-            }
-            _timerTick.Start();
-            IsTimerRunning = true;
-        }
-    }
-
-    private void ResetTimer()
-    {
-        _timerTick.Stop();
-        IsTimerRunning = false;
-        _timerRemaining = _timerTotal;
-        UpdateTimerDisplay();
-    }
-
-    private void SetTimerPreset(int minutes)
-    {
-        _timerTick.Stop();
-        IsTimerRunning = false;
-        _timerTotal = TimeSpan.FromMinutes(minutes);
-        _timerRemaining = _timerTotal;
-        UpdateTimerDisplay();
-    }
-
-    private void OnTimerTick()
-    {
-        _timerRemaining -= TimeSpan.FromMilliseconds(100);
-        if (_timerRemaining <= TimeSpan.Zero)
-        {
-            _timerRemaining = TimeSpan.Zero;
-            _timerTick.Stop();
-            IsTimerRunning = false;
-        }
-        UpdateTimerDisplay();
-    }
-
-    private void UpdateTimerDisplay()
-    {
-        TimerDisplay = _timerRemaining.ToString(@"mm\:ss");
-        OnPropertyChanged(nameof(CompactStatus));
-    }
-
-    // ╔════════════════════════════════════════════════════════╗
-    // ║                  STOPWATCH                            ║
-    // ╚════════════════════════════════════════════════════════╝
-    private void ToggleStopwatch()
-    {
-        if (_stopwatch.IsRunning)
-        {
-            _stopwatch.Stop();
-            _stopwatchTick.Stop();
-            IsStopwatchRunning = false;
-        }
-        else
-        {
-            _stopwatch.Start();
-            _stopwatchTick.Start();
-            IsStopwatchRunning = true;
-        }
-    }
-
-    private void ResetStopwatch()
-    {
-        _stopwatch.Reset();
-        _stopwatchTick.Stop();
-        IsStopwatchRunning = false;
-        StopwatchDisplay = "00:00.00";
-    }
-
-    // ╔════════════════════════════════════════════════════════╗
-    // ║               CLIPBOARD (Phase 3)                     ║
+    // ║               CLIPBOARD                               ║
     // ╚════════════════════════════════════════════════════════╝
     public void OnClipboardChanged()
     {
@@ -599,14 +642,12 @@ public class IslandViewModel : BaseViewModel, IDisposable
             var text = Clipboard.GetText();
             if (string.IsNullOrWhiteSpace(text)) return;
 
-            // Dedup: skip if same as most recent non-pinned entry
             var recent = ClipboardHistory.FirstOrDefault(i => !i.IsPinned);
             if (recent != null && recent.Content == text) return;
 
             var item = new ClipboardItem { Content = text, CopiedAt = DateTime.Now };
             ClipboardHistory.Insert(0, item);
 
-            // Keep max 50 unpinned
             var unpinnedCount = ClipboardHistory.Count(i => !i.IsPinned);
             while (unpinnedCount > 50)
             {
@@ -615,11 +656,11 @@ public class IslandViewModel : BaseViewModel, IDisposable
                 else break;
             }
         }
-        catch { /* clipboard may be locked by another app */ }
+        catch { }
     }
 
     // ╔════════════════════════════════════════════════════════╗
-    // ║                  NOTES (Phase 3)                      ║
+    // ║                  NOTES                                ║
     // ╚════════════════════════════════════════════════════════╝
     private static string NotesFilePath
     {
@@ -641,56 +682,18 @@ public class IslandViewModel : BaseViewModel, IDisposable
                 OnPropertyChanged(nameof(NoteText));
             }
         }
-        catch { /* first run or permission issue */ }
+        catch { }
     }
 
     private void SaveNotes()
     {
         try { File.WriteAllText(NotesFilePath, NoteText); }
-        catch { /* permission issue */ }
+        catch { }
     }
 
-    // ╔════════════════════════════════════════════════════════╗
-    // ║                CALENDAR (Phase 3)                     ║
-    // ╚════════════════════════════════════════════════════════╝
-    private void BuildCalendar()
-    {
-        CalendarTitle = _calendarMonth.ToString("MMMM yyyy");
-        CalendarDays.Clear();
-
-        var firstDay = _calendarMonth;
-        // Monday = 0, Sunday = 6
-        int startOffset = ((int)firstDay.DayOfWeek + 6) % 7;
-        var daysInMonth = DateTime.DaysInMonth(_calendarMonth.Year, _calendarMonth.Month);
-        var today = DateTime.Today;
-
-        // Previous month fill
-        var prevMonth = _calendarMonth.AddMonths(-1);
-        var daysInPrev = DateTime.DaysInMonth(prevMonth.Year, prevMonth.Month);
-        for (int i = startOffset - 1; i >= 0; i--)
-            CalendarDays.Add(new CalendarDay { Day = daysInPrev - i, IsCurrentMonth = false, IsToday = false });
-
-        // Current month
-        for (int d = 1; d <= daysInMonth; d++)
-        {
-            bool isToday = _calendarMonth.Year == today.Year && _calendarMonth.Month == today.Month && d == today.Day;
-            CalendarDays.Add(new CalendarDay { Day = d, IsCurrentMonth = true, IsToday = isToday });
-        }
-
-        // Next month fill to reach 42 cells (6 rows × 7)
-        int remaining = 42 - CalendarDays.Count;
-        for (int d = 1; d <= remaining; d++)
-            CalendarDays.Add(new CalendarDay { Day = d, IsCurrentMonth = false, IsToday = false });
-    }
-
-    // ╔════════════════════════════════════════════════════════╗
-    // ║                   CLEANUP                             ║
-    // ╚════════════════════════════════════════════════════════╝
     public void Dispose()
     {
         _clockTimer.Stop();
-        _timerTick.Stop();
-        _stopwatchTick.Stop();
         _noteSaveTimer.Stop();
         SaveNotes();
         _wsClient.Dispose();

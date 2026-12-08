@@ -1,9 +1,10 @@
+using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
-using System.Windows.Media;
 using System.Windows.Media.Animation;
+using WinIsland.UI.Models;
 using WinIsland.UI.ViewModels;
 
 namespace WinIsland.UI.Views;
@@ -15,11 +16,17 @@ public partial class IslandWindow : Window
     private bool _isAnimating;
     private IntPtr _hwnd;
 
-    private const double CompactWidth = 240;
-    private const double CompactHeight = 42;
-    private const double ExpandedWidth = 460;
-    private const double ExpandedHeight = 470;
-    private static readonly TimeSpan AnimDuration = TimeSpan.FromMilliseconds(350);
+    private const double NormalCompactWidth = 44;
+    private const double NormalCompactHeight = 230;
+    private const double AiCompactWidth = 44;
+    private const double AiCompactHeight = 210;
+    private const double MusicCompactWidth = 54;
+    private const double MusicCompactHeight = 245;
+
+    private const double EdgeMargin = 0; // Flush to right edge
+    private const double ExpandedWidth = 430;
+    private const double ExpandedHeight = 230;
+    private static readonly TimeSpan AnimDuration = TimeSpan.FromMilliseconds(300);
 
     [DllImport("user32.dll")] private static extern bool AddClipboardFormatListener(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool RemoveClipboardFormatListener(IntPtr hwnd);
@@ -29,19 +36,34 @@ public partial class IslandWindow : Window
         InitializeComponent();
         _viewModel = new IslandViewModel();
         DataContext = _viewModel;
+
+        _viewModel.PropertyChanged += ViewModel_PropertyChanged;
+        _viewModel.RequestCompactDock += OnRequestCompactDock;
+        _viewModel.RequestApplyAppearance += ApplyAppearance;
+    }
+
+    private void ViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(IslandViewModel.CompactMode))
+        {
+            Dispatcher.Invoke(UpdateCompactView);
+        }
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        PositionWindow(CompactWidth);
+        var (w, h) = GetCurrentCompactSize();
+        PositionWindow(w, h);
 
-        // Register for clipboard notifications
         _hwnd = new WindowInteropHelper(this).Handle;
         var source = HwndSource.FromHwnd(_hwnd);
         source?.AddHook(WndProc);
         AddClipboardFormatListener(_hwnd);
 
+        ApplyAppearance(_viewModel.SettingsVM.CurrentSettings);
+
         await _viewModel.InitializeAsync();
+        UpdateCompactView();
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -55,92 +77,164 @@ public partial class IslandWindow : Window
         return IntPtr.Zero;
     }
 
-    private void PositionWindow(double width)
+    private (double Width, double Height) GetCurrentCompactSize() => _viewModel.CompactMode switch
     {
-        var screen = SystemParameters.WorkArea;
-        Left = (screen.Width - width) / 2;
-        Top = 8;
+        CompactMode.AI => (AiCompactWidth, AiCompactHeight),
+        CompactMode.Music => (MusicCompactWidth, MusicCompactHeight),
+        _ => (NormalCompactWidth, NormalCompactHeight)
+    };
+
+    private static double DockLeft(double w) => SystemParameters.WorkArea.Right - w - EdgeMargin;
+    private static double DockTop(double h) => SystemParameters.WorkArea.Top + (SystemParameters.WorkArea.Height - h) / 2;
+
+    private void PositionWindow(double width, double height)
+    {
+        Width = width;
+        Height = height;
+        Left = DockLeft(width);
+        Top = DockTop(height);
+    }
+
+    private void ApplyAppearance(AppSettings settings)
+    {
+        double radius = Math.Clamp(settings.Theme.CornerRadius, 8, 22);
+        IslandBorder.CornerRadius = new CornerRadius(radius, 0, 0, radius);
+        IslandBorder.Opacity = Math.Clamp(settings.Theme.Opacity, 0.7, 1.0);
+    }
+
+    private void UpdateCompactView()
+    {
+        if (_isExpanded) return;
+        var (targetW, targetH) = GetCurrentCompactSize();
+        AnimateDimensions(targetW, targetH);
+    }
+
+    private void AnimateDimensions(double targetW, double targetH, Action? onCompleted = null)
+    {
+        _isAnimating = true;
+        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        var wAnim = new DoubleAnimation(targetW, AnimDuration) { EasingFunction = easing };
+        var hAnim = new DoubleAnimation(targetH, AnimDuration) { EasingFunction = easing };
+        var leftAnim = new DoubleAnimation(DockLeft(targetW), AnimDuration) { EasingFunction = easing };
+        var topAnim = new DoubleAnimation(DockTop(targetH), AnimDuration) { EasingFunction = easing };
+
+        hAnim.Completed += (_, _) =>
+        {
+            _isAnimating = false;
+            onCompleted?.Invoke();
+        };
+
+        BeginAnimation(WidthProperty, wAnim);
+        BeginAnimation(HeightProperty, hAnim);
+        BeginAnimation(LeftProperty, leftAnim);
+        BeginAnimation(TopProperty, topAnim);
     }
 
     // ── Expand / Collapse ───────────────────────────────────
     private void OnIslandClick(object sender, MouseButtonEventArgs e)
     {
         if (_isAnimating) return;
-        if (!_isExpanded)
-            ToggleExpand();
+
+        if (!_isExpanded && e.ChangedButton == MouseButton.Right)
+        {
+            _viewModel.CycleCompactMode();
+            return;
+        }
+
+        // Only Normal Telemetry Pill expands on generic click; AI Dock stays vertical unless its Nexo logo is clicked
+        if (!_isExpanded && _viewModel.CompactMode == CompactMode.Normal)
+        {
+            ExpandToHome();
+        }
     }
 
-    private void ToggleExpand()
+    private void OnAiLogoClick(object sender, RoutedEventArgs e)
     {
-        _isExpanded = !_isExpanded;
-        _isAnimating = true;
-
-        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
-
-        double targetW = _isExpanded ? ExpandedWidth : CompactWidth;
-        double targetH = _isExpanded ? ExpandedHeight : CompactHeight;
-        double targetR = _isExpanded ? 10 : 10;
-
-        var wAnim = new DoubleAnimation(targetW, AnimDuration) { EasingFunction = easing };
-        var hAnim = new DoubleAnimation(targetH, AnimDuration) { EasingFunction = easing };
-
-        double screenW = SystemParameters.WorkArea.Width;
-        var leftAnim = new DoubleAnimation((screenW - targetW) / 2, AnimDuration) { EasingFunction = easing };
-
-        var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(140)) { EasingFunction = easing };
-        var fadeIn = new DoubleAnimation(1, TimeSpan.FromMilliseconds(220))
+        e.Handled = true;
+        if (_isAnimating) return;
+        if (!_isExpanded)
         {
-            EasingFunction = easing,
-            BeginTime = TimeSpan.FromMilliseconds(150)
-        };
+            ExpandToHome();
+        }
+    }
 
+    private void OnRequestCompactDock(CompactMode mode)
+    {
+        if (_isAnimating) return;
+        _viewModel.CompactMode = mode;
         if (_isExpanded)
         {
-            CompactView.BeginAnimation(OpacityProperty, fadeOut);
-            ExpandedView.BeginAnimation(OpacityProperty, fadeIn);
-            ExpandedView.IsHitTestVisible = true;
+            CollapseToCompact();
         }
         else
         {
-            ExpandedView.BeginAnimation(OpacityProperty, fadeOut);
-            CompactView.BeginAnimation(OpacityProperty, fadeIn);
-            ExpandedView.IsHitTestVisible = false;
+            UpdateCompactView();
         }
-
-        IslandBorder.CornerRadius = new CornerRadius(targetR);
-
-        hAnim.Completed += (_, _) => _isAnimating = false;
-        BeginAnimation(WidthProperty, wAnim);
-        BeginAnimation(HeightProperty, hAnim);
-        BeginAnimation(LeftProperty, leftAnim);
     }
 
-    // ── Hover glow (red accent) ─────────────────────────────
-    private void OnMouseEnter(object sender, MouseEventArgs e)
+    private void ExpandToHome()
     {
         if (_isExpanded) return;
-        var brush = new SolidColorBrush();
-        IslandBorder.BorderBrush = brush;
-        brush.BeginAnimation(SolidColorBrush.ColorProperty,
-            new ColorAnimation(Color.FromArgb(0x44, 0xED, 0x1C, 0x24),
-                TimeSpan.FromMilliseconds(200)));
+        _isExpanded = true;
+        _viewModel.NavigateToHome();
+
+        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(100)) { EasingFunction = easing };
+        var fadeIn = new DoubleAnimation(1, TimeSpan.FromMilliseconds(200))
+        {
+            EasingFunction = easing,
+            BeginTime = TimeSpan.FromMilliseconds(100)
+        };
+
+        CompactView.BeginAnimation(OpacityProperty, fadeOut);
+        CompactView.IsHitTestVisible = false;
+        ExpandedView.Visibility = Visibility.Visible;
+        ExpandedView.BeginAnimation(OpacityProperty, fadeIn);
+        ExpandedView.IsHitTestVisible = true;
+
+        var r = Math.Clamp(_viewModel.SettingsVM.CurrentSettings.Theme.CornerRadius, 12, 20);
+        IslandBorder.CornerRadius = new CornerRadius(r, 0, 0, r);
+
+        AnimateDimensions(ExpandedWidth, ExpandedHeight);
     }
 
-    private void OnMouseLeave(object sender, MouseEventArgs e)
+    private void CollapseToCompact()
     {
-        if (_isExpanded) return;
-        IslandBorder.BorderBrush?.BeginAnimation(SolidColorBrush.ColorProperty,
-            new ColorAnimation(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF),
-                TimeSpan.FromMilliseconds(300)));
+        if (!_isExpanded) return;
+        _isExpanded = false;
+
+        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(100)) { EasingFunction = easing };
+        var fadeIn = new DoubleAnimation(1, TimeSpan.FromMilliseconds(200))
+        {
+            EasingFunction = easing,
+            BeginTime = TimeSpan.FromMilliseconds(100)
+        };
+
+        ExpandedView.BeginAnimation(OpacityProperty, fadeOut);
+        ExpandedView.IsHitTestVisible = false;
+        CompactView.Visibility = Visibility.Visible;
+        CompactView.BeginAnimation(OpacityProperty, fadeIn);
+        CompactView.IsHitTestVisible = true;
+
+        var r = Math.Clamp(_viewModel.SettingsVM.CurrentSettings.Theme.CornerRadius, 8, 18);
+        IslandBorder.CornerRadius = new CornerRadius(r, 0, 0, r);
+
+        var (targetW, targetH) = GetCurrentCompactSize();
+        AnimateDimensions(targetW, targetH, () =>
+        {
+            if (!_isExpanded)
+                ExpandedView.Visibility = Visibility.Collapsed;
+        });
     }
 
-    // ── Collapse on deactivate ──────────────────────────────
     private void Window_Deactivated(object? sender, EventArgs e)
     {
         if (_isExpanded && !_isAnimating)
         {
             _viewModel.NavigateToHome();
-            ToggleExpand();
+            CollapseToCompact();
         }
     }
 

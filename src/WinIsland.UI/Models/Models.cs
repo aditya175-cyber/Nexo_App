@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.Windows.Media;
+
 namespace WinIsland.UI.Models;
 
 public class ClipboardItem : ViewModels.BaseViewModel
@@ -25,9 +29,74 @@ public class ClipboardItem : ViewModels.BaseViewModel
     public string PinIcon => IsPinned ? "\uE840" : "\uE718";
 }
 
-public class CalendarDay
+public class AppSettings
 {
-    public int Day { get; set; }
-    public bool IsCurrentMonth { get; set; }
-    public bool IsToday { get; set; }
+    public ThemeSettings Theme { get; set; } = new();
+    public PositionSettings Position { get; set; } = new();
+    public ShortcutSettings Shortcuts { get; set; } = new();
+    public SystemSettings System { get; set; } = new();
+
+    public AppSettings Clone()
+    {
+        return new AppSettings
+        {
+            Theme = new ThemeSettings
+            {
+                AccentColor = this.Theme.AccentColor,
+                Opacity = this.Theme.Opacity,
+                CornerRadius = this.Theme.CornerRadius
+            },
+            Position = new PositionSettings
+            {
+                DockSide = this.Position.DockSide,
+                Margin = this.Position.Margin,
+                Trigger = this.Position.Trigger,
+                AutoHideFullscreen = this.Position.AutoHideFullscreen
+            },
+            Shortcuts = new ShortcutSettings
+            {
+                AiLaunchers = new List<string>(this.Shortcuts.AiLaunchers),
+                DefaultMusicPlayer = this.Shortcuts.DefaultMusicPlayer
+            },
+            System = new SystemSettings
+            {
+                RunOnStartup = this.System.RunOnStartup,
+                DefaultGamingProfile = this.System.DefaultGamingProfile
+            }
+        };
+    }
+}
+
+public class ThemeSettings
+{
+    public string AccentColor { get; set; } = "#FFFFFF";
+    public double Opacity { get; set; } = 1.0;
+    public double CornerRadius { get; set; } = 14;
+}
+
+public class PositionSettings
+{
+    public string DockSide { get; set; } = "RightEdge";
+    public double Margin { get; set; } = 0;
+    public string Trigger { get; set; } = "Click";
+    public bool AutoHideFullscreen { get; set; } = true;
+}
+
+public class ShortcutSettings
+{
+    public List<string> AiLaunchers { get; set; } = new() { "Claude", "ChatGPT", "Gemini" };
+    public string DefaultMusicPlayer { get; set; } = "Spotify";
+}
+
+public class SystemSettings
+{
+    public bool RunOnStartup { get; set; } = false;
+    public string DefaultGamingProfile { get; set; } = "default";
+}
+
+public class ForecastItem
+{
+    public string Time { get; set; } = "";
+    public string Temp { get; set; } = "";
+    public Geometry? Icon { get; set; }
 }

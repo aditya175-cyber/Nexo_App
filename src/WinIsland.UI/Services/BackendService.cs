@@ -36,6 +36,18 @@ public sealed class BackendService : IDisposable
         if (_process is { HasExited: false }) return;
         if (!CanStart) return;
 
+        // If backend is already running on port 9123, do not spawn a duplicate
+        try
+        {
+            using var tcp = new System.Net.Sockets.TcpClient();
+            var connectTask = tcp.ConnectAsync("127.0.0.1", 9123);
+            if (connectTask.Wait(300) && tcp.Connected)
+            {
+                return;
+            }
+        }
+        catch { }
+
         _process = new Process
         {
             StartInfo = new ProcessStartInfo

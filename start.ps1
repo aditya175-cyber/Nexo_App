@@ -33,12 +33,23 @@ if (-not (Test-Path $VenvDir)) {
 
 # ── 2. Start Python backend ─────────────────────────────────
 Write-Host "[3/4] Starting backend service..." -ForegroundColor Yellow
-$backendMain = Join-Path $BackendDir "main.py"
-$backend = Start-Process -FilePath $VenvPython `
-    -ArgumentList $backendMain `
-    -PassThru -NoNewWindow
+$portInUse = $false
+try {
+    $tcp = New-Object System.Net.Sockets.TcpClient
+    $tcp.Connect("127.0.0.1", 9123)
+    $portInUse = $tcp.Connected
+    $tcp.Close()
+} catch { }
 
-Start-Sleep -Seconds 2
+if (-not $portInUse) {
+    $backendMain = Join-Path $BackendDir "main.py"
+    $backend = Start-Process -FilePath $VenvPython `
+        -ArgumentList $backendMain `
+        -PassThru -NoNewWindow
+    Start-Sleep -Seconds 1
+} else {
+    Write-Host "  Backend already active on port 9123." -ForegroundColor Gray
+}
 
 # ── 3. Build & launch C# frontend ───────────────────────────
 $UIDir = Join-Path $Root "src\WinIsland.UI"

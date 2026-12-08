@@ -1,0 +1,25 @@
+{
+  "theme": {
+    "accentColor": "#FFFFFF",
+    "opacity": 1.0,
+    "cornerRadius": 14
+  },
+  "position": {
+    "dockSide": "RightEdge",
+    "margin": 0,
+    "trigger": "Click",
+    "autoHideFullscreen": true
+  },
+  "shortcuts": {
+    "aiLaunchers": [
+      "Claude",
+      "ChatGPT",
+      "Gemini"
+    ],
+    "defaultMusicPlayer": "Spotify"
+  },
+  "system": {
+    "runOnStartup": false,
+    "defaultGamingProfile": "default"
+  }
+}

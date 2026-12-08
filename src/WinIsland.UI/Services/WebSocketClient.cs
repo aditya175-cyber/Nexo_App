@@ -12,13 +12,40 @@ public class SystemData
     public double RamTotal { get; set; }
 }
 
+public class ProfileResult
+{
+    public string? Profile { get; set; }
+    public bool Ok { get; set; }
+    public string? Error { get; set; }
+}
+
+public class ForecastData
+{
+    public string Time { get; set; } = "";
+    public int Temp { get; set; }
+    public string Icon { get; set; } = "";
+}
+
+public class WeatherData
+{
+    public bool Ok { get; set; }
+    public string? Error { get; set; }
+    public string City { get; set; } = "";
+    public int Temp { get; set; }
+    public string Icon { get; set; } = "";
+    public List<ForecastData> Forecast { get; } = new();
+}
+
 public class WebSocketClient : IDisposable
 {
     private ClientWebSocket? _ws;
     private CancellationTokenSource? _cts;
     private readonly string _uri;
+    private readonly SemaphoreSlim _sendLock = new(1, 1);
 
     public event Action<SystemData>? OnSystemDataReceived;
+    public event Action<ProfileResult>? OnProfileReceived;
+    public event Action<WeatherData>? OnWeatherReceived;
     public event Action<bool>? OnConnectionChanged;
 
     public WebSocketClient(string uri = "ws://localhost:9123")
@@ -92,12 +119,53 @@ public class WebSocketClient : IDisposable
                     };
                     OnSystemDataReceived?.Invoke(data);
                 }
+                else if (type == "profile")
+                {
+                    OnProfileReceived?.Invoke(new ProfileResult
+                    {
+                        Profile = root.GetProperty("profile").GetString(), // null bila skema aktif bukan salah satu profil
+                        Ok = root.GetProperty("ok").GetBoolean(),
+                        Error = root.TryGetProperty("error", out var err) ? err.GetString() : null,
+                    });
+                }
+                else if (type == "weather")
+                {
+                    var w = new WeatherData
+                    {
+                        Ok = root.GetProperty("ok").GetBoolean(),
+                        Error = root.TryGetProperty("error", out var werr) ? werr.GetString() : null,
+                    };
+                    if (w.Ok)
+                    {
+                        w.City = root.GetProperty("city").GetString() ?? "";
+                        w.Temp = root.GetProperty("temp").GetInt32();
+                        w.Icon = root.GetProperty("icon").GetString() ?? "";
+                        foreach (var f in root.GetProperty("forecast").EnumerateArray())
+                            w.Forecast.Add(new ForecastData
+                            {
+                                Time = f.GetProperty("time").GetString() ?? "",
+                                Temp = f.GetProperty("temp").GetInt32(),
+                                Icon = f.GetProperty("icon").GetString() ?? "",
+                            });
+                    }
+                    OnWeatherReceived?.Invoke(w);
+                }
             }
             catch
             {
                 // Ignore malformed messages
             }
         }
+    }
+
+    public async Task SendAsync(object message)
+    {
+        var ws = _ws;
+        if (ws?.State != WebSocketState.Open) return;
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(message);
+        await _sendLock.WaitAsync();
+        try { await ws.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None); }
+        finally { _sendLock.Release(); }
     }
 
     public void Dispose()
@@ -107,4 +175,3 @@ public class WebSocketClient : IDisposable
         _cts?.Dispose();
     }
 }
-

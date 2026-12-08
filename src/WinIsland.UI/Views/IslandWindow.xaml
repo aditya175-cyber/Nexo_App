@@ -4,38 +4,37 @@
         xmlns:models="clr-namespace:WinIsland.UI.Models"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
-        Width="240" Height="42" Title="Nexo" Icon="/Assets/logo.png"
+        Width="44" Height="230" Title="Nexo" Icon="/Assets/logo.png"
         Loaded="Window_Loaded" Deactivated="Window_Deactivated">
 
     <Window.Resources>
         <!-- ═══════════════════════════════════════════════════ -->
-        <!-- ═══  AMD ADRENALINE-INSPIRED STYLES                ═══ -->
+        <!-- ═══  NEXO v2.2 MONOCHROME & MATTE BLACK STYLES     ═══ -->
         <!-- ═══════════════════════════════════════════════════ -->
 
-        <!-- ═══ SLIDER (red track) ═══ -->
+        <!-- ═══ SLIDER (2px White Track on #2A2A2A) ═══ -->
         <Style x:Key="NexoSlider" TargetType="Slider">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="Minimum" Value="0"/>
             <Setter Property="Maximum" Value="100"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Slider">
-                        <Grid Height="24" VerticalAlignment="Center">
+                        <Grid Height="20" VerticalAlignment="Center">
                             <Track x:Name="PART_Track">
                                 <Track.DecreaseRepeatButton>
                                     <RepeatButton Command="Slider.DecreaseLarge" OverridesDefaultStyle="True">
                                         <RepeatButton.Template>
-                                            <ControlTemplate><Border Background="#ED1C24" CornerRadius="2" Height="4"/></ControlTemplate>
+                                            <ControlTemplate><Border Background="#FFFFFF" CornerRadius="1" Height="2"/></ControlTemplate>
                                         </RepeatButton.Template>
                                     </RepeatButton>
                                 </Track.DecreaseRepeatButton>
                                 <Track.Thumb>
-                                    <Thumb OverridesDefaultStyle="True" Width="14" Height="14" Cursor="Hand">
+                                    <Thumb OverridesDefaultStyle="True" Width="10" Height="10" Cursor="Hand">
                                         <Thumb.Template>
                                             <ControlTemplate>
-                                                <Ellipse Fill="White" Width="14" Height="14">
-                                                    <Ellipse.Effect><DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.5" Color="#ED1C24"/></Ellipse.Effect>
-                                                </Ellipse>
+                                                <Ellipse Fill="#FFFFFF" Width="10" Height="10"/>
                                             </ControlTemplate>
                                         </Thumb.Template>
                                     </Thumb>
@@ -43,7 +42,7 @@
                                 <Track.IncreaseRepeatButton>
                                     <RepeatButton Command="Slider.IncreaseLarge" OverridesDefaultStyle="True">
                                         <RepeatButton.Template>
-                                            <ControlTemplate><Border Background="#1E1E1E" CornerRadius="2" Height="4"/></ControlTemplate>
+                                            <ControlTemplate><Border Background="#2A2A2A" CornerRadius="1" Height="2"/></ControlTemplate>
                                         </RepeatButton.Template>
                                     </RepeatButton>
                                 </Track.IncreaseRepeatButton>
@@ -54,81 +53,28 @@
             </Setter>
         </Style>
 
-        <!-- ═══ MODULE CARD (angular, AMD style) ═══ -->
-        <Style x:Key="ModuleCardButton" TargetType="Button">
-            <Setter Property="Background" Value="#111111"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#1E1E1E"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="6"
-                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                                Margin="3" MinHeight="68" Padding="6">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#1A1A1A"/>
-                                <Setter Property="BorderBrush" Value="#ED1C24"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Background" Value="#222222"/>
-                                <Setter Property="BorderBrush" Value="#FF2D35"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- ═══ ICON BUTTON ═══ -->
-        <Style x:Key="IconButton" TargetType="Button">
+        <!-- ═══ DOCK / CONTAINER ITEM BUTTON (Transparent Base, Neutral Hover) ═══ -->
+        <Style x:Key="DockNavButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="6"
-                                Padding="{TemplateBinding Padding}" MinWidth="40" MinHeight="40">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#1A1A1A"/></Trigger>
-                            <Trigger Property="IsPressed" Value="True"><Setter Property="Background" Value="#242424"/></Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- ═══ PILL BUTTON (angular) ═══ -->
-        <Style x:Key="PillButton" TargetType="Button">
-            <Setter Property="Background" Value="#141414"/>
-            <Setter Property="Foreground" Value="#CCCCCC"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#2A2A2A"/>
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Padding" Value="14,7"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="5"
-                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                        <Border x:Name="DockBorder" Background="{TemplateBinding Background}" CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#1C1C1C"/>
-                                <Setter Property="BorderBrush" Value="#ED1C24"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter TargetName="DockBorder" Property="Background" Value="#141414"/>
+                                <Setter TargetName="DockBorder" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="DockBorder" Property="Opacity" Value="0.55"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -136,102 +82,435 @@
             </Setter>
         </Style>
 
-        <!-- ═══ ACTION BUTTON (red accent) ═══ -->
-        <Style x:Key="ActionButton" TargetType="Button">
-            <Setter Property="Background" Value="#ED1C24"/>
-            <Setter Property="Foreground" Value="White"/>
+        <!-- ═══ MODULE CARD BUTTON (#262626 Card, Neutral Hover) ═══ -->
+        <Style x:Key="ModuleCardButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource SurfaceCardBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Padding" Value="20,9"/>
+            <Setter Property="MinHeight" Value="48"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="CardBorder" Background="{TemplateBinding Background}" CornerRadius="10"
+                                Margin="3" MinHeight="{TemplateBinding MinHeight}" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#FF2D35"/></Trigger>
-                            <Trigger Property="IsPressed" Value="True"><Setter Property="Background" Value="#C41920"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBorder" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="CardBorder" Property="Opacity" Value="0.50"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
 
-        <!-- ═══ SMALL PILL (text tool ops) ═══ -->
-        <Style x:Key="SmallPillButton" TargetType="Button" BasedOn="{StaticResource PillButton}">
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Padding" Value="10,5"/>
+        <!-- ═══ ICON BUTTON (No Border, Subtle Opacity Hover) ═══ -->
+        <Style x:Key="IconButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder" Background="{TemplateBinding Background}" CornerRadius="6"
+                                Padding="{TemplateBinding Padding}" MinWidth="{TemplateBinding MinWidth}" MinHeight="{TemplateBinding MinHeight}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.50"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
+
+        <!-- ═══ PILL BUTTON (#333333 Capsule) ═══ -->
+        <Style x:Key="PillButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource SurfacePillMutedBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="PillBorder" Background="{TemplateBinding Background}" CornerRadius="11"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="PillBorder" Property="Opacity" Value="0.75"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="PillBorder" Property="Opacity" Value="0.50"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ═══ SETTINGS SECONDARY BUTTON (#262626, CornerRadius 8) ═══ -->
+        <Style x:Key="SecondaryRectButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource SurfaceCardBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="RectBorder" Background="{TemplateBinding Background}" CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RectBorder" Property="Opacity" Value="0.75"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="RectBorder" Property="Opacity" Value="0.50"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ═══ CONFIRM BUTTON (White #FFFFFF on Matte #050505) ═══ -->
+        <Style x:Key="ConfirmButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentConfirmBrush}"/>
+            <Setter Property="Foreground" Value="#050505"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="16,6"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ConfirmBorder" Background="{TemplateBinding Background}" CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ConfirmBorder" Property="Opacity" Value="0.80"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ConfirmBorder" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ═══ VECTOR GEOMETRIES (Assets/*.svg) ═══ -->
+        <!-- AI Icons -->
+        <Geometry x:Key="ClaudeIcon">F1 M5.29747 17.9499L10.6086 14.972L10.6975 14.7124L10.6086 14.569H10.3489L9.46023 14.5143L6.42537 14.4323L3.79367 14.323L1.24406 14.1865L0.601539 14.0498L0 13.2576L0.0614597 12.8613L0.601539 12.4993L1.37386 12.5677L3.08281 12.6838L5.64606 12.8613L7.50529 12.9707L10.26 13.2576H10.6975L10.759 13.0799L10.6086 12.9707L10.4924 12.8613L7.84033 11.065L4.9694 9.16617L3.46572 8.07333L2.65229 7.52007L2.24216 7.00099L2.06448 5.86723L2.80272 5.05439L3.79379 5.12268L4.04666 5.19096L5.05148 5.96272L7.19781 7.62256L10.0004 9.68535L10.4105 10.0268L10.5746 9.91069L10.5951 9.82878L10.4104 9.52133L8.88614 6.76877L7.2593 3.96834L6.53481 2.80734L6.3434 2.11049C6.27507 1.82362 6.22721 1.58465 6.22721 1.29094L7.06798 0.150188L7.53267 0L8.65369 0.150308L9.12543 0.560039L9.82254 2.15156L10.9504 4.65828L12.7003 8.06658L13.213 9.07739L13.4864 10.0132L13.5889 10.3H13.7666V10.1361L13.9102 8.21689L14.1768 5.86036L14.4365 2.82768L14.5253 1.97392L14.9491 0.949369L15.7899 0.39611L16.4461 0.710317L16.9861 1.48205L16.9109 1.98076L16.5897 4.06392L15.9608 7.32881L15.5507 9.51458H15.7899L16.0634 9.24132L17.1707 7.77284L19.0299 5.4505L19.8502 4.52847L20.8072 3.51078L21.4224 3.02581H22.5843L23.4389 4.29625L23.0561 5.60768L21.8599 7.12396L20.8687 8.40803L19.4469 10.3205L18.5583 11.8505L18.6404 11.9735L18.8523 11.9529L22.0649 11.27L23.8011 10.9557L25.8722 10.6005L26.8087 11.0377L26.9111 11.4816L26.5421 12.3901L24.3275 12.9365L21.7299 13.4556L17.861 14.3709L17.8131 14.4051L17.8678 14.4734L19.6109 14.6373L20.356 14.6782H22.181L25.5783 14.931L26.4668 15.5183L27 16.2356L26.911 16.7819L25.544 17.4787L23.6984 17.0415L19.392 16.0169L17.9157 15.6481H17.7106V15.771L18.941 16.9732L21.1967 19.0086L24.0198 21.6314L24.1633 22.2803L23.801 22.7926L23.4182 22.7379L20.9369 20.8733L19.98 20.0331L17.8131 18.2095H17.6696V18.4007L18.1686 19.1315L20.8071 23.0931L20.9438 24.3089L20.7524 24.705L20.0689 24.9441L19.3169 24.8075L17.7722 22.6423L16.1795 20.2039L14.8945 18.0183L14.7372 18.1071L13.9784 26.2692L13.623 26.6858L12.8028 27L12.1193 26.4809L11.757 25.6408L12.1193 23.9811L12.5568 21.8159L12.9122 20.0946L13.2334 17.9567L13.4248 17.2464L13.4112 17.1985L13.2539 17.219L11.6408 19.4321L9.18686 22.7448L7.24554 24.8211L6.7808 25.0056L5.97422 24.5889L6.04931 23.8444L6.50058 23.1819L9.18686 19.7667L10.8069 17.6494L11.8528 16.4268L11.8458 16.2491H11.7843L4.64808 20.8801L3.37666 21.044L2.82983 20.5317L2.89828 19.6916L3.15803 19.4184L5.30435 17.9431L5.29747 17.9499Z</Geometry>
+        <Geometry x:Key="ChatGptIcon">F0 M10.3556 9.82747V7.2622C10.3556 7.04654 10.4366 6.88422 10.6234 6.77639L15.7343 3.80704C16.4306 3.40182 17.2598 3.21339 18.1159 3.21339C21.3266 3.21339 23.3606 5.72418 23.3606 8.39614C23.3606 8.5857 23.3606 8.80136 23.3336 9.01703L18.0349 5.88536C17.8908 5.79333 17.7239 5.74447 17.5534 5.74447C17.3829 5.74447 17.2159 5.79333 17.0719 5.88536L10.3556 9.82747ZM22.2907 19.8161V13.689C22.2907 13.311 22.1299 13.042 21.8081 12.8524L15.0919 8.91033L17.2856 7.64132C17.365 7.58812 17.4581 7.55974 17.5534 7.55974C17.6486 7.55974 17.7418 7.58812 17.8211 7.64132L22.932 10.6118C24.4046 11.4745 25.3946 13.311 25.3946 15.0931C25.3946 17.1453 24.1909 19.0352 22.2896 19.8184L22.2907 19.8161ZM8.77725 14.4188L6.5835 13.1226C6.49693 13.0765 6.42546 13.0061 6.37774 12.9199C6.33002 12.8336 6.3081 12.7353 6.31462 12.6368V6.6958C6.31462 3.80704 8.50838 1.61975 11.4795 1.61975C12.6045 1.61975 13.6474 1.99773 14.5305 2.6731L9.25875 5.75142C8.93812 5.93984 8.77725 6.20999 8.77725 6.58797V14.4188ZM13.5 17.1714L10.3556 15.3893V11.6095L13.5 9.82747L16.6444 11.6095V15.3893L13.5 17.1714ZM15.5205 25.378C14.3955 25.378 13.3526 25.0011 12.4695 24.3258L17.7413 21.2474C18.0619 21.059 18.2227 20.7889 18.2227 20.4109V12.5812L20.4435 13.8774C20.6314 13.9852 20.7113 14.1476 20.7113 14.3632V20.3031C20.7113 23.1918 18.4905 25.378 15.5205 25.378ZM9.17887 19.3587L4.06687 16.3882C2.59538 15.5244 1.60538 13.689 1.60538 11.9069C1.6016 10.8943 1.89758 9.90356 2.45537 9.06171C3.01317 8.21985 3.80738 7.56519 4.73625 7.18161V13.3371C4.73625 13.7151 4.89713 13.9852 5.21775 14.1748L11.9081 18.0897L9.71438 19.3587C9.63503 19.4119 9.54189 19.4403 9.44663 19.4403C9.35136 19.4403 9.25822 19.4119 9.17887 19.3587ZM8.88412 23.7855C5.86013 23.7855 3.63937 21.4915 3.63937 18.6561C3.63937 18.4404 3.66638 18.2247 3.69225 18.0091L8.964 21.0851C9.10755 21.1785 9.27472 21.2281 9.4455 21.2281C9.61628 21.2281 9.78345 21.1785 9.927 21.0851L16.6432 17.1714V19.7367C16.6432 19.9523 16.5645 20.1146 16.3766 20.2225L11.2657 23.1918C10.5694 23.597 9.74025 23.7855 8.88412 23.7855ZM15.5205 26.9977C17.0622 26.9972 18.5565 26.4598 19.7509 25.4762C20.9452 24.4926 21.7665 23.1232 22.0759 21.5993C25.0729 20.8161 27 17.9796 27 15.0919C27 13.202 26.1979 11.3666 24.7523 10.0431C24.8861 9.4756 24.966 8.90919 24.966 8.34279C24.966 4.48241 21.8621 1.59251 18.2768 1.59251C17.5572 1.58924 16.8422 1.70819 16.1618 1.94438C14.9131 0.704004 13.2329 0.00607917 11.4806 0C9.93876 0.000568016 8.44436 0.538179 7.24996 1.52198C6.05556 2.50579 5.2344 3.87546 4.92525 5.39955C1.92712 6.18275 0 9.01816 0 11.9069C0 13.798 0.802125 15.6334 2.24775 16.9557C2.11387 17.5233 2.034 18.0908 2.034 18.6572C2.034 22.5176 5.13788 25.4064 8.72325 25.4064C9.4455 25.4064 10.1407 25.2985 10.8383 25.0556C12.0871 26.2963 13.7679 26.9942 15.5205 27V26.9977Z</Geometry>
+        <Geometry x:Key="GeminiIcon">F1 M12.42 21.735C13.14 23.3775 13.5 25.1325 13.5 27C13.5 25.1325 13.8487 23.3775 14.5462 21.735C15.2662 20.0925 16.2337 18.6637 17.4487 17.4487C18.6637 16.2337 20.0925 15.2775 21.735 14.58C23.3775 13.86 25.1325 13.5 27 13.5C25.1325 13.5 23.3775 13.1512 21.735 12.4538C20.1364 11.7645 18.6822 10.7798 17.4487 9.55125C16.2202 8.3178 15.2355 6.86361 14.5462 5.265C13.8487 3.6225 13.5 1.8675 13.5 0C13.5 1.8675 13.14 3.6225 12.42 5.265C11.7225 6.9075 10.7662 8.33625 9.55125 9.55125C8.3178 10.7798 6.86361 11.7645 5.265 12.4538C3.6225 13.1512 1.8675 13.5 0 13.5C1.8675 13.5 3.6225 13.86 5.265 14.58C6.9075 15.2775 8.33625 16.2337 9.55125 17.4487C10.7662 18.6637 11.7225 20.0925 12.42 21.735Z</Geometry>
+
+        <!-- Media Brand & Disc Icons -->
+        <Geometry x:Key="SpotifyIcon">F1 M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.498 17.306c-.216.353-.677.464-1.03.248-2.824-1.726-6.38-2.116-10.569-1.16-.403.092-.806-.16-.898-.563-.092-.403.16-.806.563-.898 4.587-1.048 8.52-.607 11.686 1.343.353.216.464.677.248 1.03zm1.467-3.262c-.272.443-.852.584-1.295.312-3.232-1.986-8.159-2.56-11.983-1.398-.498.151-1.03-.134-1.181-.632-.151-.498.134-1.03.632-1.181 4.372-1.327 9.805-.688 13.515 1.594.443.272.584.852.312 1.305zm.126-3.41c-3.876-2.302-10.274-2.514-13.98-1.388-.593.18-1.228-.155-1.408-.748-.18-.593.155-1.228.748-1.408 4.256-1.292 11.32-1.045 15.792 1.61.533.316.707 1.008.391 1.541-.316.533-1.008.707-1.543.393z</Geometry>
+        <Geometry x:Key="YouTubeIcon">F1 M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.5 12 3.5 12 3.5s-7.505 0-9.377.55a3.016 3.016 0 0 0-2.122 2.136C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.55 9.376.55 9.376.55s7.505 0 9.377-.55a3.016 3.016 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z</Geometry>
+        <Geometry x:Key="MusicDiscIcon">F0 M0 4.47455C-7.34742e-08 3.88675 0.115812 3.30472 0.340818 2.76169C0.565825 2.21867 0.895618 1.7253 1.31135 1.30977C1.72709 0.894244 2.22063 0.564698 2.76376 0.339963C3.3069 0.115227 3.88899 -0.000293338 4.47678 5.5937e-07H20.1332C20.721 -0.000293338 21.3031 0.115227 21.8462 0.339963C22.3894 0.564698 22.8829 0.894244 23.2986 1.30977C23.7144 1.7253 24.0442 2.21867 24.2692 2.76169C24.4942 3.30472 24.61 3.88675 24.61 4.47455V20.1355C24.61 21.3222 24.1386 22.4603 23.2994 23.2994C22.4603 24.1386 21.3222 24.61 20.1355 24.61H4.47455C3.28782 24.61 2.1497 24.1386 1.31056 23.2994C0.471424 22.4603 0 21.3222 0 20.1355V4.47455ZM21.2541 12.305C21.2541 14.6784 20.3112 16.9547 18.633 18.633C16.9547 20.3112 14.6784 21.2541 12.305 21.2541C9.93155 21.2541 7.65532 20.3112 5.97704 18.633C4.29876 16.9547 3.35591 14.6784 3.35591 12.305C3.35591 9.93155 4.29876 7.65532 5.97704 5.97704C7.65532 4.29876 9.93155 3.35591 12.305 3.35591C14.6784 3.35591 16.9547 4.29876 18.633 5.97704C20.3112 7.65532 21.2541 9.93155 21.2541 12.305ZM12.305 14.5423C12.8984 14.5423 13.4674 14.3066 13.887 13.887C14.3066 13.4674 14.5423 12.8984 14.5423 12.305C14.5423 11.7116 14.3066 11.1426 13.887 10.723C13.4674 10.3034 12.8984 10.0677 12.305 10.0677C11.7116 10.0677 11.1426 10.3034 10.723 10.723C10.3034 11.1426 10.0677 11.7116 10.0677 12.305C10.0677 12.8984 10.3034 13.4674 10.723 13.887C11.1426 14.3066 11.7116 14.5423 12.305 14.5423Z</Geometry>
+
+        <!-- Media Controls -->
+        <Geometry x:Key="MoveLeftIcon">F0 M1.07143 5.12396C-0.357143 6.18028 -0.357143 8.81972 1.07143 9.87604L7.5 14.6281C8.58214 15.4284 9.86929 14.865 10.43 13.6258L11.7857 14.6281C13.2143 15.6844 15 14.3647 15 12.2521V2.74792C15 0.635271 13.2143 -0.684447 11.7857 0.371876L10.43 1.37424C9.86929 0.135004 8.58214 -0.428369 7.5 0.371876L1.07143 5.12396ZM10.7143 3.27654V11.7244L12.5 13.0441C12.6086 13.1244 12.7318 13.1666 12.8571 13.1666C12.9825 13.1666 13.1057 13.1244 13.2143 13.0441C13.3229 12.9638 13.413 12.8484 13.4757 12.7094C13.5384 12.5703 13.5714 12.4126 13.5714 12.2521V2.74792C13.5714 2.58738 13.5384 2.42967 13.4757 2.29064C13.413 2.15161 13.3229 2.03616 13.2143 1.9559C13.1057 1.87563 12.9825 1.83337 12.8571 1.83337C12.7318 1.83338 12.6086 1.87564 12.5 1.9559L10.7143 3.27654Z</Geometry>
+        <Geometry x:Key="MoveRightIcon">F0 M2.5 1.95624C2.39142 1.87597 2.26824 1.83371 2.14286 1.83371C2.01748 1.83371 1.89431 1.87596 1.78572 1.95623C1.67714 2.03649 1.58697 2.15194 1.52427 2.29097C1.46158 2.42999 1.42857 2.5877 1.42857 2.74823V12.2522C1.42857 12.4127 1.46158 12.5704 1.52427 12.7094C1.58697 12.8484 1.67714 12.9639 1.78572 13.0442C1.89431 13.1244 2.01748 13.1667 2.14286 13.1667C2.26824 13.1667 2.39142 13.1244 2.5 13.0441L4.28571 11.7254V3.27501L2.5 1.95624ZM4.57 1.37459L3.21429 0.372248C1.78571 -0.684963 0 0.635636 0 2.74823V12.2522C0 14.3647 1.78571 15.6844 3.21429 14.6281L4.57 13.6258C5.13071 14.865 6.41786 15.4284 7.5 14.6281L13.9286 9.87617C15.3571 8.81987 15.3571 6.18051 13.9286 5.12421L7.5 0.372248C6.41786 -0.427976 5.13071 0.135382 4.57 1.37459Z</Geometry>
+        <Geometry x:Key="PlayIcon">F1 M0 2.74792C0 0.635271 2.20588 -0.684447 3.97059 0.371876L11.9118 5.12396C13.6765 6.18028 13.6765 8.81972 11.9118 9.87604L3.97059 14.6281C2.20588 15.6844 0 14.3647 0 12.2521V2.74792Z</Geometry>
+        <Geometry x:Key="PauseIcon">F0 M0 2.8125C0 2.06658 0.296316 1.35121 0.823762 0.823762C1.35121 0.296316 2.06658 0 2.8125 0H3.75C4.49592 0 5.21129 0.296316 5.73874 0.823762C6.26618 1.35121 6.5625 2.06658 6.5625 2.8125V12.1875C6.5625 12.9334 6.26618 13.6488 5.73874 14.1762C5.21129 14.7037 4.49592 15 3.75 15H2.8125C2.06658 15 1.35121 14.7037 0.823762 14.1762C0.296316 13.6488 0 12.9334 0 12.1875V2.8125ZM11.25 0C10.5041 0 9.78871 0.296316 9.26126 0.823762C8.73382 1.35121 8.4375 2.06658 8.4375 2.8125V12.1875C8.4375 12.9334 8.73382 13.6488 9.26126 14.1762C9.78871 14.7037 10.5041 15 11.25 15H12.1875C12.9334 15 13.6488 14.7037 14.1762 14.1762C14.7037 13.6488 15 12.9334 15 12.1875V2.8125C15 2.06658 14.7037 1.35121 14.1762 0.823762C13.6488 0.296316 12.9334 0 12.1875 0H11.25Z</Geometry>
+
+        <!-- Telemetry Icons -->
+        <Geometry x:Key="CpuIcon">F1 M19.2853 10.7144V19.2858H10.7139V10.7144H19.2853Z M12.8571 4.28571H17.1429V0H21.4286V4.28571H23.5714C24.1397 4.28571 24.6848 4.51148 25.0867 4.91334C25.4885 5.31521 25.7143 5.86025 25.7143 6.42857V8.57143H30V12.8571H25.7143V17.1429H30V21.4286H25.7143V23.5714C25.7143 24.1397 25.4885 24.6848 25.0867 25.0867C24.6848 25.4885 24.1397 25.7143 23.5714 25.7143H21.4286V30H17.1429V25.7143H12.8571V30H8.57143V25.7143H6.42857C5.86025 25.7143 5.31521 25.4885 4.91334 25.0867C4.51148 24.6848 4.28571 24.1397 4.28571 23.5714V21.4286H0V17.1429H4.28571V12.8571H0V8.57143H4.28571V6.42857C4.28571 5.86025 4.51148 5.31521 4.91334 4.91334C5.31521 4.51148 5.86025 4.28571 6.42857 4.28571H8.57143V0H12.8571V4.28571ZM8.57143 8.57143V21.4286H21.4286V8.57143H8.57143Z</Geometry>
+        <Geometry x:Key="RamIcon">F0 M23.5575 0.0696178C23.4705 0.0232504 23.3773 -0.000351562 23.2833 0.000155659L23.2834 0L0.715014 0.119924C0.524835 0.121119 0.342777 0.220548 0.208748 0.396415C0.074718 0.572283 -0.000348903 0.810242 1.21928e-06 1.05813L0.0270054 16.4551C0.0279613 16.9712 0.349502 17.3919 0.745124 17.3949L2.57639 17.4084V19.0644C2.57639 19.5807 2.89697 20 3.29248 20H6.33594C6.33594 20 7.09098 17.6046 9.15823 17.6046C11.2255 17.6046 12 20 12 20H20.8459C20.9401 19.9999 21.0334 19.9756 21.1204 19.9286C21.2074 19.8815 21.2864 19.8126 21.353 19.7257C21.4196 19.6388 21.4723 19.5356 21.5083 19.4222C21.5443 19.3087 21.5628 19.1871 21.5627 19.0643V17.7934H23.2819C23.3761 17.7935 23.4695 17.7694 23.5566 17.7225C23.6437 17.6756 23.7229 17.6067 23.7896 17.5199C23.8563 17.4331 23.9092 17.33 23.9453 17.2165C23.9814 17.103 24 16.9813 24 16.8585V0.9312C24.0001 0.808631 23.9816 0.687248 23.9456 0.57401C23.9096 0.460771 23.8568 0.357905 23.7903 0.271308C23.7236 0.184881 23.6445 0.116402 23.5575 0.0697741V0.0696178ZM1.88384 2.70109C1.92865 2.64267 1.98942 2.60984 2.05279 2.60982L7.31024 2.60998C7.34163 2.60991 7.37273 2.61794 7.40174 2.63358C7.43075 2.64923 7.4571 2.67219 7.47928 2.70115C7.50147 2.7301 7.51904 2.76449 7.531 2.80232C7.54296 2.84016 7.54907 2.8807 7.54898 2.92162L7.53344 13.8214C7.53344 13.8214 7.04032 13.8428 6.61733 14.2077C6.19435 14.5726 6.08645 15.0694 6.08645 15.0694H1.81358V2.92084C1.81372 2.8383 1.83899 2.75936 1.88384 2.70109ZM9.29218 2.70093C9.33699 2.64266 9.39771 2.60995 9.46101 2.60998H14.7185C14.7657 2.60996 14.8118 2.62818 14.8511 2.66233C14.8904 2.69648 14.921 2.74503 14.9392 2.80185C14.9511 2.8397 14.9572 2.88019 14.9572 2.921L14.9403 14.7586C14.9399 14.8413 14.9144 14.9205 14.8693 14.9788C14.8243 15.0371 14.7633 15.0697 14.6998 15.0696H12.2875C12.2875 15.0696 11.7107 14.3754 11.0183 14.0616C10.3259 13.7479 9.2218 13.6805 9.2218 13.6805V2.92038C9.22203 2.83792 9.24734 2.7591 9.29218 2.70093ZM16.7003 2.70093C16.7451 2.64262 16.8059 2.60991 16.8692 2.60998H22.1267C22.1739 2.60996 22.22 2.62818 22.2593 2.66233C22.2986 2.69648 22.3292 2.74503 22.3474 2.80185C22.3593 2.8397 22.3654 2.88019 22.3654 2.921L22.3486 14.7586C22.3483 14.841 22.3231 14.9199 22.2783 14.9782C22.2336 15.0364 22.1729 15.0692 22.1097 15.0694H16.63V2.92084C16.6302 2.8383 16.6554 2.7592 16.7003 2.70093Z</Geometry>
+
+        <!-- Navigation & Dock Icons -->
+        <Geometry x:Key="ControlIcon">F1 M23.6256 0H0.9844C0.439904 0 0 0.439904 0 0.9844V23.6256C0 24.1701 0.439904 24.61 0.9844 24.61H23.6256C24.1701 24.61 24.61 24.1701 24.61 23.6256V0.9844C24.61 0.439904 24.1701 0 23.6256 0ZM8.98265 17.5654V19.9341C8.98265 20.0695 8.87191 20.1802 8.73655 20.1802H7.25995C7.1246 20.1802 7.01385 20.0695 7.01385 19.9341V17.5654C5.73105 17.147 4.79895 15.9411 4.79895 14.5199C4.79895 13.0987 5.73105 11.8897 7.01385 11.4744V4.6759C7.01385 4.54054 7.1246 4.4298 7.25995 4.4298H8.73655C8.87191 4.4298 8.98265 4.54054 8.98265 4.6759V11.4744C10.2654 11.8928 11.1976 13.0987 11.1976 14.5199C11.1976 15.9411 10.2654 17.1501 8.98265 17.5654ZM17.5838 13.1387C17.59 13.1387 17.5931 13.1356 17.5962 13.1356V19.9341C17.5962 20.0695 17.4854 20.1802 17.35 20.1802H15.8735C15.7381 20.1802 15.6274 20.0695 15.6274 19.9341V13.1356C15.6335 13.1356 15.6366 13.1387 15.6397 13.1387C14.3476 12.7264 13.4125 11.5175 13.4125 10.0901C13.4125 8.66272 14.3476 7.45375 15.6397 7.04154C15.6335 7.04154 15.6304 7.04461 15.6274 7.04461V4.6759C15.6274 4.54054 15.7381 4.4298 15.8735 4.4298H17.35C17.4854 4.4298 17.5962 4.54054 17.5962 4.6759V7.04461C17.59 7.04461 17.5869 7.04154 17.5838 7.04154C18.8759 7.45375 19.8111 8.66272 19.8111 10.0901C19.8111 11.5175 18.8759 12.7264 17.5838 13.1387ZM15.5043 10.0901C15.5043 10.3838 15.621 10.6655 15.8287 10.8732C16.0364 11.0809 16.318 11.1976 16.6117 11.1976C16.9055 11.1976 17.1871 11.0809 17.3948 10.8732C17.6025 10.6655 17.7192 10.3838 17.7192 10.0901C17.7192 9.79639 17.6025 9.5147 17.3948 9.30702C17.1871 9.09933 16.9055 8.98265 16.6117 8.98265C16.318 8.98265 16.0364 9.09933 15.8287 9.30702C15.621 9.5147 15.5043 9.79639 15.5043 10.0901Z</Geometry>
+        <Geometry x:Key="GamingIcon">F1 M33 16.5714V6.21429L24.75 0L16.5 6.21429L8.25 0L0 6.21429V16.5714L16.5 29L33 16.5714ZM11.55 12.4286H8.25V16.5714H6.6V12.4286H3.3V10.3571H6.6V6.21429H8.25V10.3571H11.55V12.4286ZM21.45 16.5714C20.5425 16.5714 19.8 15.6393 19.8 14.5C19.8 13.3607 20.5425 12.4286 21.45 12.4286C22.3575 12.4286 23.1 13.3607 23.1 14.5C23.1 15.6393 22.3575 16.5714 21.45 16.5714ZM26.4 12.4286C25.4925 12.4286 24.75 11.4964 24.75 10.3571C24.75 9.21786 25.4925 8.28571 26.4 8.28571C27.3075 8.28571 28.05 9.21786 28.05 10.3571C28.05 11.4964 27.3075 12.4286 26.4 12.4286Z</Geometry>
+        <Geometry x:Key="SettingsIcon">F1 M24.3056 10.4347L21.5548 9.61438C21.3643 8.9511 21.1028 8.31027 20.7747 7.70302L22.1214 5.18461C22.1719 5.08954 22.1904 4.98074 22.1742 4.87434C22.1579 4.76794 22.1077 4.66962 22.0311 4.59397L20.0686 2.62518C19.9928 2.54862 19.8944 2.49849 19.7879 2.48223C19.6814 2.46598 19.5725 2.48446 19.4773 2.53494L16.9729 3.87208C16.3592 3.52796 15.7093 3.25284 15.035 3.05175L14.2139 0.336461C14.1791 0.236394 14.1135 0.149917 14.0264 0.0894774C13.9394 0.0290379 13.8354 -0.00224708 13.7294 0.000125649H10.9539C10.8473 0.000621598 10.7436 0.0351 10.658 0.0985432C10.5723 0.161986 10.5092 0.251083 10.4777 0.352867L9.65656 3.05995C8.9766 3.2599 8.32111 3.53505 7.70225 3.88028L5.23885 2.55135C5.14369 2.50087 5.03478 2.48238 4.92828 2.49864C4.82177 2.51489 4.72335 2.56502 4.64763 2.64159L2.65227 4.58577C2.57563 4.66142 2.52545 4.75974 2.50918 4.86614C2.49291 4.97254 2.51141 5.08134 2.56194 5.1764L3.89218 7.63739C3.54717 8.25303 3.27177 8.9051 3.07105 9.58157L0.353088 10.4019C0.251204 10.4333 0.16202 10.4964 0.0985143 10.582C0.0350087 10.6676 0.000496437 10.7712 0 10.8777V13.6504C0.000496437 13.7569 0.0350087 13.8605 0.0985143 13.9461C0.16202 14.0317 0.251204 14.0948 0.353088 14.1262L3.08747 14.9465C3.29045 15.6117 3.56581 16.2527 3.90861 16.8579L2.56194 19.4337C2.51141 19.5288 2.49291 19.6376 2.50918 19.744C2.52545 19.8504 2.57563 19.9487 2.65227 20.0244L4.61478 21.9849C4.69051 22.0615 4.78893 22.1116 4.89543 22.1279C5.00193 22.1441 5.11085 22.1257 5.206 22.0752L7.74331 20.7216C8.34367 21.0449 8.97677 21.3034 9.63192 21.4928L10.4531 24.2573C10.4845 24.359 10.5477 24.4481 10.6333 24.5116C10.719 24.575 10.8227 24.6095 10.9293 24.61H13.7048C13.8114 24.6095 13.9151 24.575 14.0007 24.5116C14.0864 24.4481 14.1496 24.359 14.181 24.2573L15.0022 21.4845C15.6519 21.2947 16.2795 21.0362 16.8743 20.7134L19.4281 22.0752C19.5232 22.1257 19.6321 22.1441 19.7386 22.1279C19.8451 22.1116 19.9436 22.0615 20.0193 21.9849L21.9818 20.0244C22.0584 19.9487 22.1086 19.8504 22.1249 19.744C22.1412 19.6376 22.1227 19.5288 22.0721 19.4337L20.709 16.8907C21.0355 16.2942 21.297 15.6644 21.4891 15.0121L24.2563 14.1918C24.3582 14.1604 24.4474 14.0973 24.5109 14.0117C24.5744 13.9261 24.6089 13.8226 24.6094 13.716V10.9187C24.6143 10.8167 24.5878 10.7157 24.5335 10.6291C24.4792 10.5426 24.3996 10.4748 24.3056 10.4347ZM12.3417 16.8169C11.4484 16.8169 10.5753 16.5523 9.83258 16.0565C9.08988 15.5607 8.51103 14.8561 8.1692 14.0317C7.82738 13.2072 7.73794 12.3001 7.9122 11.4249C8.08646 10.5496 8.51659 9.74572 9.1482 9.11473C9.77981 8.48374 10.5845 8.05404 11.4606 7.87995C12.3367 7.70586 13.2447 7.79521 14.07 8.13669C14.8952 8.47818 15.6005 9.05647 16.0968 9.79844C16.593 10.5404 16.8579 11.4127 16.8579 12.3051C16.8579 13.5017 16.3821 14.6493 15.5351 15.4954C14.6882 16.3415 13.5395 16.8169 12.3417 16.8169Z</Geometry>
+        <Geometry x:Key="ClipboardIcon">F0 M6.15234 3.58016C6.15234 2.63064 6.6277 1.72002 7.47383 1.0486C8.31996 0.377194 9.46756 0 10.6642 0H13.9455C15.1421 0 16.2897 0.377194 17.1359 1.0486C17.982 1.72002 18.4573 2.63064 18.4573 3.58016V6.18391C18.4573 6.44287 18.3277 6.69123 18.0969 6.87434C17.8662 7.05745 17.5532 7.16032 17.2268 7.16032H7.38284C7.05649 7.16032 6.74351 7.05745 6.51275 6.87434C6.28199 6.69123 6.15234 6.44287 6.15234 6.18391V3.58016ZM10.6642 1.95281C9.53212 1.95281 8.61334 2.68187 8.61334 3.58016V5.20751H15.9963V3.58016C15.9963 2.68187 15.0776 1.95281 13.9455 1.95281H10.6642Z M3.26 3.48761C3.46673 3.4095 3.69806 3.53448 3.69642 3.71674L3.6915 6.1838C3.6915 6.96067 4.08042 7.70573 4.77272 8.25507C5.46501 8.8044 6.40395 9.11302 7.383 9.11302H17.227C18.206 9.11302 19.145 8.8044 19.8373 8.25507C20.5296 7.70573 20.9185 6.96067 20.9185 6.1838V3.71544C20.9185 3.53317 21.1482 3.40819 21.3566 3.48761C22.3316 3.85971 23.1543 4.44281 23.7299 5.16973C24.3055 5.89666 24.6106 6.73782 24.61 7.59633V21.253C24.6103 22.3295 24.1149 23.3689 23.2169 24.1757C22.3188 24.9825 21.0802 25.5011 19.7339 25.6338C14.8004 26.1219 9.80959 26.1219 4.87606 25.6338C3.52984 25.5011 2.29117 24.9825 1.39314 24.1757C0.495111 23.3689 -0.000347641 22.3295 1.83011e-07 21.253V7.59633C2.44403e-05 6.73727 0.306094 5.89571 0.882905 5.16873C1.45972 4.44175 2.28377 3.85897 3.26 3.48761ZM17.227 12.6932C17.5533 12.6932 17.8663 12.796 18.0971 12.9792C18.3279 13.1623 18.4575 13.4106 18.4575 13.6696C18.4575 13.9285 18.3279 14.1769 18.0971 14.36C17.8663 14.5431 17.5533 14.646 17.227 14.646H7.383C7.05665 14.646 6.74367 14.5431 6.51291 14.36C6.28214 14.1769 6.1525 13.9285 6.1525 13.6696C6.1525 13.4106 6.28214 13.1623 6.51291 12.9792C6.74367 12.796 7.05665 12.6932 7.383 12.6932H17.227ZM15.5863 16.5988C15.9127 16.5988 16.2257 16.7017 16.4564 16.8848C16.6872 17.0679 16.8168 17.3163 16.8168 17.5752C16.8168 17.8342 16.6872 18.0825 16.4564 18.2656C16.2257 18.4488 15.9127 18.5516 15.5863 18.5516H7.383C7.05665 18.5516 6.74367 18.4488 6.51291 18.2656C6.28214 18.0825 6.1525 17.8342 6.1525 17.5752C6.1525 17.3163 6.28214 17.0679 6.51291 16.8848C6.74367 16.7017 7.05665 16.5988 7.383 16.5988H15.5863Z</Geometry>
+        <Geometry x:Key="NotesIcon">F1 M11.88 28.25H2.25V2.25H24.72V17.85 M17.2299 25.13L20.4399 28.25L26.8599 23.05M8.66992 14.73H18.2999M8.66992 20.97H11.8799M8.66992 8.48999H18.2999</Geometry>
+
+        <!-- Power & Audio Icons -->
+        <Geometry x:Key="LockIcon">F1 M8.20333 0C5.37626 0 3.07625 2.30001 3.07625 5.12708V8.20333H2.05083C0.919799 8.20333 0 9.12313 0 10.2542V18.4575C0 19.5885 0.919799 20.5083 2.05083 20.5083H14.3558C15.4869 20.5083 16.4067 19.5885 16.4067 18.4575V10.2542C16.4067 9.12313 15.4869 8.20333 14.3558 8.20333H13.3304V5.12708C13.3304 2.30001 11.0304 0 8.20333 0ZM14.3558 10.2542L14.3579 18.4575H2.05083V10.2542H14.3558ZM5.12708 8.20333V5.12708C5.12708 3.43104 6.50729 2.05083 8.20333 2.05083C9.89937 2.05083 11.2796 3.43104 11.2796 5.12708V8.20333H5.12708Z</Geometry>
+        <Geometry x:Key="SleepIcon">F0 M23.0547 6.08741C21.6291 6.08741 20.6376 5.68834 20.003 5.05369C19.3702 4.4208 18.9712 3.42927 18.9712 2.00175V1.8699C18.9756 1.60641 18.926 1.3448 18.8257 1.10113C18.7253 0.857463 18.5762 0.636881 18.3875 0.452927C18.1767 0.247816 17.9133 0.104833 17.6264 0.0397C17.3395 -0.0254332 17.0403 -0.0101944 16.7615 0.0837407C15.64 0.458201 14.7399 1.14032 14.1317 2.10899C13.527 3.06536 13.244 4.24499 13.244 5.57406C13.244 7.32506 13.7379 8.81587 14.7909 9.86893C15.8456 10.9237 17.3363 11.416 19.0854 11.416C20.381 11.416 21.5359 11.147 22.4781 10.5739C23.4272 9.99664 24.1486 9.11011 24.5208 8.06343C24.6093 7.82534 24.6325 7.5679 24.588 7.31783C24.5435 7.06775 24.4329 6.83413 24.2677 6.64119C24.1183 6.46606 23.9326 6.32563 23.7234 6.22968C23.5142 6.13373 23.2866 6.08458 23.0565 6.08565 M11.5617 1.7398C11.5678 2.08921 11.4349 2.42676 11.1923 2.67828C10.9497 2.9298 10.6172 3.07471 10.2679 3.08118C9.95964 3.08587 9.65259 3.0929 9.34672 3.10228C7.30757 3.15853 5.33171 3.28687 3.45428 3.5242C3.38278 3.53219 3.31545 3.56193 3.26138 3.6094C3.20731 3.65688 3.16911 3.71979 3.15193 3.78967C2.77222 5.3631 2.63862 6.57966 2.63862 9.6984C2.63862 12.2018 2.87945 13.487 3.13259 14.8354L3.25037 15.4683C3.29783 15.7337 3.48592 15.8726 3.6371 15.8902C6.3671 16.2154 9.29399 16.3332 12.307 16.3332C15.32 16.3332 18.2434 16.2154 20.9734 15.8902C21.1246 15.8726 21.3127 15.7337 21.3601 15.4683L21.4779 14.8354L21.5025 14.7035C21.5736 14.3664 21.7737 14.0704 22.0602 13.879C22.3466 13.6876 22.6966 13.616 23.0352 13.6794C23.3739 13.7428 23.6742 13.9362 23.872 14.2183C24.0698 14.5004 24.1494 14.8487 24.0936 15.1887L24.069 15.3241L23.9565 15.9359C23.7245 17.2245 22.7014 18.3391 21.2845 18.5079C19.5407 18.7153 17.7336 18.8419 15.8966 18.9087L16.6103 21.973H18.8833C19.2329 21.973 19.5683 22.1119 19.8155 22.3591C20.0628 22.6064 20.2017 22.9418 20.2017 23.2915C20.2017 23.6412 20.0628 23.9765 19.8155 24.2238C19.5683 24.4711 19.2329 24.61 18.8833 24.61H5.72899C5.37932 24.61 5.04398 24.4711 4.79673 24.2238C4.54948 23.9765 4.41057 23.6412 4.41057 23.2915C4.41057 22.9418 4.54948 22.6064 4.79673 22.3591C5.04398 22.1119 5.37932 21.973 5.72899 21.973H8.00194L8.7174 18.9087C6.91499 18.848 5.11578 18.7142 3.3242 18.5079C1.9091 18.3391 0.886008 17.2263 0.653967 15.9359C0.618809 15.732 0.581308 15.5274 0.541462 15.3223C0.16071 13.4724 -0.020219 11.587 0.00179082 9.6984C0.00179082 6.48121 0.138906 5.03259 0.588925 3.17084C0.731605 2.58114 1.05037 2.04883 1.50285 1.64468C1.95532 1.24053 2.52008 0.983673 3.12204 0.908256C5.16394 0.661294 7.21666 0.514031 9.27289 0.466991C9.58931 0.457615 9.90514 0.449997 10.2204 0.444137C10.3935 0.441109 10.5656 0.472224 10.7267 0.535704C10.8878 0.599183 11.0349 0.693784 11.1594 0.814103C11.284 0.934422 11.3836 1.0781 11.4526 1.23694C11.5216 1.39577 11.5587 1.56665 11.5617 1.7398Z</Geometry>
+        <Geometry x:Key="RestartIcon">F1 M22.149 9.57056H13.5232V5.46889L8.6135 10.9378L13.5232 16.4067V12.305H22.149V19.1411H2.461V2.73444H22.149V6.83611H24.61V2.73444C24.61 1.2305 23.5026 0 22.149 0H2.461C1.10745 0 0 1.2305 0 2.73444V19.1411C0 20.6451 1.10745 21.8756 2.461 21.8756H7.383V24.61H17.227V21.8756H22.149C23.5026 21.8756 24.5977 20.6451 24.5977 19.1411V12.305H24.61C24.61 10.8011 23.5026 9.57056 22.149 9.57056Z</Geometry>
+        <Geometry x:Key="ShutdownIcon">F1 M8.15701 2.86753C5.7067 4.13374 3.75273 6.18661 2.60865 8.69669C1.46458 11.2068 1.19674 14.0285 1.84813 16.7091C2.49952 19.3897 4.03236 21.7736 6.20066 23.4784C8.36897 25.1832 11.047 26.11 13.805 26.11C16.563 26.11 19.241 25.1832 21.4093 23.4784C23.5776 21.7736 25.1105 19.3897 25.7619 16.7091C26.4133 14.0285 26.1454 11.2068 25.0013 8.69669C23.8573 6.18661 21.9033 4.13374 19.453 2.86753M13.8036 1.5V11.0727</Geometry>
+        <Geometry x:Key="SpeakerOnIcon">F1 M13.3333 9.28564H20V10.7142H13.3333V9.28564ZM10.6667 20C10.5786 19.9999 10.4914 19.9811 10.4102 19.9447C10.3289 19.9083 10.2552 19.855 10.1933 19.7879L5.11 14.2857H0.666667C0.489971 14.2857 0.320503 14.2105 0.195498 14.0767C0.0704926 13.9429 0.000176696 13.7614 0 13.5721V6.42848C-8.83477e-08 6.23916 0.0701463 6.05759 0.195026 5.92365C0.319907 5.78972 0.489305 5.71438 0.666 5.71419H5.11067L10.1927 0.212007C10.2856 0.111332 10.4044 0.0425209 10.5339 0.0143151C10.6634 -0.0138907 10.7978 -0.000218836 10.92 0.0535943C11.0423 0.107407 11.1468 0.198934 11.2204 0.316548C11.294 0.434162 11.3333 0.572556 11.3333 0.714154V19.2857C11.3333 19.4752 11.2631 19.6568 11.1381 19.7908C11.013 19.9247 10.8435 20 10.6667 20Z</Geometry>
+        <Geometry x:Key="SpeakerMuteIcon">F1 M20 7.43158L19.0276 6.42411L16.5517 8.98924L14.0759 6.42411L13.1034 7.43158L15.5793 9.99671L13.1034 12.5618L14.0759 13.5693L16.5517 11.0042L19.0276 13.5693L20 12.5618L17.5241 9.99671L20 7.43158ZM11.0345 20C10.9432 19.9996 10.853 19.9805 10.7689 19.9437C10.6849 19.9069 10.6087 19.8532 10.5448 19.7856L5.28966 14.2838H0.689655C0.506747 14.2838 0.331331 14.2086 0.201995 14.0746C0.0726599 13.9406 0 13.7588 0 13.5693V6.42411C0 6.2346 0.0726599 6.05286 0.201995 5.91886C0.331331 5.78487 0.506747 5.70959 0.689655 5.70959H5.28966L10.5448 0.207777C10.674 0.0746972 10.8488 0 11.031 0C11.2132 0 11.388 0.0746972 11.5172 0.207777C11.6472 0.3397 11.7215 0.519473 11.7241 0.707942V19.2855C11.7241 19.475 11.6515 19.6567 11.5221 19.7907C11.3928 19.9247 11.2174 20 11.0345 20Z</Geometry>
+
+        <!-- Gaming Mode Icons -->
+        <Geometry x:Key="PerformanceIcon">F1 M13 23V13H36V36H25V23H13ZM0 0H36V11H11V25H23V36H0V0Z</Geometry>
+        <Geometry x:Key="QualityIcon">F1 M32 0H4C2.93913 0 1.92172 0.474106 1.17157 1.31802C0.421427 2.16193 0 3.30653 0 4.5V31.5C0 32.6935 0.421427 33.8381 1.17157 34.682C1.92172 35.5259 2.93913 36 4 36H32C34.2 36 36 33.975 36 31.5V4.5C36 2.025 34.2 0 32 0ZM16 24.75H13V20.25H9V24.75H6V11.25H9V16.875H13V11.25H16V24.75ZM30 22.5C30 23.7375 29.1 24.75 28 24.75H26.5V28.125H23.5V24.75H22C20.9 24.75 20 23.7375 20 22.5V13.5C20 12.2625 20.9 11.25 22 11.25H28C29.1 11.25 30 12.2625 30 13.5V22.5ZM23 21.375H27V14.625H23V21.375Z</Geometry>
+        <Geometry x:Key="SavingIcon">F1 M9.02914 14.3668C9.23972 14.0949 9.56052 13.9097 9.92133 13.8518C10.2821 13.7938 10.6536 13.8678 10.9543 14.0576C11.2551 14.2474 11.4607 14.5374 11.5261 14.8643C11.5916 15.1912 11.5115 15.5282 11.3035 15.8017L8.65673 19.2504H16.2113C16.801 19.2504 17.2975 19.5861 17.4992 20.0543C18.0756 20.2814 18.4302 20.8402 18.3194 21.425L16.7522 29.4519L20.463 24.7029C20.6843 24.4531 21.0025 24.2894 21.3525 24.245C21.7025 24.2006 22.0579 24.279 22.3464 24.4641C22.6348 24.6492 22.8345 24.9271 22.9047 25.2411C22.9749 25.5552 22.9102 25.8816 22.724 26.1539L15.4488 35.4711C15.2666 35.7037 15.0025 35.8732 14.6999 35.9516C14.3973 36.03 14.0743 36.0127 13.7841 35.9026C13.4938 35.7924 13.2535 35.5959 13.1028 35.3454C12.9521 35.095 12.9 34.8054 12.9549 34.5245L15.4377 21.7626H6.00554C5.75279 21.7624 5.50493 21.6994 5.2888 21.5806C5.07267 21.4618 4.8965 21.2917 4.77938 21.0886C4.66225 20.8855 4.60863 20.6573 4.62431 20.4286C4.64 20.1999 4.72439 19.9794 4.86836 19.7911L9.02914 14.3668ZM19.6472 0.531664C19.8252 0.303559 20.0818 0.13564 20.3766 0.0543847C20.6714 -0.0268706 20.9877 -0.0168388 21.2756 0.0828984C21.5634 0.182636 21.8065 0.366403 21.9664 0.605224C22.1263 0.844045 22.194 1.12433 22.1588 1.40188L20.5051 13.39H30.0192C30.2733 13.3905 30.5223 13.4543 30.7391 13.5743C30.956 13.6943 31.1323 13.866 31.2489 14.0706C31.3655 14.2752 31.4179 14.5049 31.4005 14.7347C31.383 14.9645 31.2963 15.1855 31.1498 15.3736L26.539 21.2743C26.3265 21.5461 26.0035 21.7303 25.6412 21.7862C25.2789 21.8422 24.907 21.7654 24.6071 21.5727C24.3073 21.38 24.1042 21.0872 24.0424 20.7588C23.9807 20.4303 24.0654 20.0931 24.2779 19.8212L27.3414 15.9022H18.9357C18.7391 15.9022 18.5449 15.8642 18.3658 15.7909C18.1867 15.7176 18.0268 15.6106 17.8968 15.477C17.7668 15.3433 17.6697 15.1862 17.6119 15.0159C17.554 14.8456 17.5368 14.6661 17.5613 14.4894L18.7095 6.14489L15.0963 10.8577C14.8857 11.1296 14.5649 11.3148 14.2041 11.3727C13.8433 11.4307 13.4719 11.3567 13.1711 11.1669C12.8703 10.9771 12.6647 10.6871 12.5993 10.3602C12.5339 10.0333 12.6139 9.69627 12.8219 9.42278L19.6472 0.531664ZM0.406108 2.03295C0.666319 1.79719 1.01914 1.66475 1.38701 1.66475C1.75488 1.66475 2.10769 1.79719 2.3679 2.03295L35.6187 32.1791C35.8678 32.417 36.0046 32.7337 35.9999 33.0617C35.9952 33.3897 35.8494 33.7031 35.5936 33.935C35.3377 34.1669 34.9921 34.2991 34.6303 34.3034C34.2686 34.3076 33.9193 34.1836 33.6569 33.9578L0.406108 3.81157C0.146072 3.57566 0 3.25578 0 2.92226C0 2.58874 0.146072 2.26886 0.406108 2.03295Z</Geometry>
+        <Geometry x:Key="DefaultIcon">F0 M11.5714 0H3.85714C1.72286 0 0 1.72286 0 3.85714V32.1429C0 34.2771 1.72286 36 3.85714 36H11.5714C13.7057 36 15.4286 34.2771 15.4286 32.1429V3.85714C15.4286 1.72286 13.7057 0 11.5714 0ZM12.8571 32.1429C12.8571 32.8371 12.2914 33.4286 11.5714 33.4286H3.85714C3.13714 33.4286 2.57143 32.8371 2.57143 32.1429V3.85714C2.57143 3.13714 3.13714 2.57143 3.85714 2.57143H11.5714C12.2914 2.57143 12.8571 3.13714 12.8571 3.85714V32.1429ZM32.1429 23.1429H21.8571C19.7229 23.1429 18 24.8657 18 27V32.1429C18 34.2771 19.7229 36 21.8571 36H32.1429C34.2771 36 36 34.2771 36 32.1429V27C36 24.8657 34.2771 23.1429 32.1429 23.1429ZM33.4286 32.1429C33.4286 32.8371 32.8629 33.4286 32.1429 33.4286H21.8571C21.1371 33.4286 20.5714 32.8371 20.5714 32.1429V27C20.5714 26.28 21.1371 25.7143 21.8571 25.7143H32.1429C32.8629 25.7143 33.4286 26.28 33.4286 27V32.1429ZM32.1429 0H21.8571C19.7229 0 18 1.72286 18 3.85714V16.7143C18 18.8486 19.7229 20.5714 21.8571 20.5714H32.1429C34.2771 20.5714 36 18.8486 36 16.7143V3.85714C36 1.72286 34.2771 0 32.1429 0ZM33.4286 16.7143C33.4286 17.4086 32.8629 18 32.1429 18H21.8571C21.1371 18 20.5714 17.4086 20.5714 16.7143V3.85714C20.5714 3.13714 21.1371 2.57143 21.8571 2.57143H32.1429C32.8629 2.57143 33.4286 3.13714 33.4286 3.85714V16.7143Z</Geometry>
+
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     </Window.Resources>
 
     <Grid x:Name="RootGrid">
-        <Border x:Name="IslandBorder" CornerRadius="10" Background="#F0060606"
-                BorderBrush="#18FFFFFF" BorderThickness="1" Cursor="Hand"
-                MouseLeftButtonUp="OnIslandClick" MouseEnter="OnMouseEnter" MouseLeave="OnMouseLeave">
-            <Border.Effect>
-                <DropShadowEffect Color="#ED1C24" BlurRadius="16" ShadowDepth="0" Opacity="0.15"/>
-            </Border.Effect>
+        <!-- ═══ MAIN MATTE BLACK CONTAINER (#050505, Zero Border) ═══ -->
+        <Border x:Name="IslandBorder"
+                CornerRadius="14,0,0,14"
+                Background="{StaticResource SurfacePrimaryBrush}"
+                BorderThickness="0"
+                Cursor="Hand"
+                MouseLeftButtonUp="OnIslandClick">
 
             <Grid ClipToBounds="True">
                 <!-- ╔══════════════════════════════════════════╗ -->
-                <!-- ║            COMPACT VIEW                  ║ -->
+                <!-- ║          COMPACT VIEW (3 Modes)          ║ -->
                 <!-- ╚══════════════════════════════════════════╝ -->
                 <Grid x:Name="CompactView" Opacity="1">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                        <Image Source="/Assets/logo.png" Width="18" Height="18" Margin="0,0,8,0"
-                               VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
-                        <TextBlock Text="{Binding CurrentTime}"
-                                   Foreground="White" FontSize="13" FontWeight="SemiBold"
-                                   FontFamily="Segoe UI Variable Display,Segoe UI"
-                                   VerticalAlignment="Center"/>
+                    <!-- ── 1. NORMAL TELEMETRY PILL (44 x 230) ── -->
+                    <Grid x:Name="NormalCompactPanel">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCompactNormal}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Top: Nexo Logo + Time -->
+                        <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,14,0,0">
+                            <Image Source="/Assets/logo.png" Width="20" Height="20" Margin="0,0,0,6"
+                                   HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <TextBlock Text="{Binding CurrentTime}"
+                                       Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" FontWeight="SemiBold"
+                                       FontFamily="Segoe UI Variable Display,Segoe UI"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Center: 3 Vertical Dot Indicators -->
+                        <StackPanel Grid.Row="1" Orientation="Vertical"
+                                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <StackPanel.Triggers>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard RepeatBehavior="Forever">
+                                            <DoubleAnimation Storyboard.TargetName="Dot1" Storyboard.TargetProperty="Opacity"
+                                                             From="0.2" To="0.9" Duration="0:0:0.8" AutoReverse="True" BeginTime="0:0:0"/>
+                                            <DoubleAnimation Storyboard.TargetName="Dot2" Storyboard.TargetProperty="Opacity"
+                                                             From="0.2" To="0.9" Duration="0:0:0.8" AutoReverse="True" BeginTime="0:0:0.2"/>
+                                            <DoubleAnimation Storyboard.TargetName="Dot3" Storyboard.TargetProperty="Opacity"
+                                                             From="0.2" To="0.9" Duration="0:0:0.8" AutoReverse="True" BeginTime="0:0:0.4"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </StackPanel.Triggers>
+                            <Ellipse x:Name="Dot1" Width="3.5" Height="3.5" Fill="{StaticResource TextPrimaryBrush}" Margin="0,2.5" Opacity="0.3"/>
+                            <Ellipse x:Name="Dot2" Width="3.5" Height="3.5" Fill="{StaticResource TextPrimaryBrush}" Margin="0,2.5" Opacity="0.3"/>
+                            <Ellipse x:Name="Dot3" Width="3.5" Height="3.5" Fill="{StaticResource TextPrimaryBrush}" Margin="0,2.5" Opacity="0.3"/>
+                        </StackPanel>
+
+                        <!-- Bottom: CPU Progress Ring + Percentage -->
+                        <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,0,0,14">
+                            <Grid Width="28" Height="28">
+                                <Ellipse Stroke="#262626" StrokeThickness="2.5"/>
+                                <Ellipse StrokeThickness="2.5" StrokeDashArray="{Binding CpuRing}" RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Stroke" Value="{StaticResource TextPrimaryBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsCpuHigh}" Value="True">
+                                                    <Setter Property="Stroke" Value="{StaticResource AccentCpuHighBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                    <Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Path Data="{StaticResource CpuIcon}" Fill="{StaticResource TextPrimaryBrush}"
+                                      Width="12" Height="12" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock Text="{Binding CpuUsageText}"
+                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="9.5" FontFamily="Segoe UI"
+                                       HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ── 2. AI VERTICAL QUICK DOCK (AiDockView: 44 x 210) ── -->
+                    <StackPanel x:Name="AiCompactPanel" Orientation="Vertical"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCompactAi}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+
+                        <!-- 1. Logo Nexo (18x18) -> Buka Beranda -->
+                        <Button Style="{StaticResource IconButton}"
+                                MinWidth="28" MinHeight="28" Margin="0,4,0,14" ToolTip="Buka Beranda"
+                                Click="OnAiLogoClick">
+                            <Image Source="/Assets/logo.png" Width="18" Height="18" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Button>
+
+                        <!-- 2. Claude (20x20) -->
+                        <Button Style="{StaticResource IconButton}" Command="{Binding OpenUrlCommand}" CommandParameter="https://claude.ai"
+                                MinWidth="28" MinHeight="28" Margin="0,0,0,14" ToolTip="Claude AI">
+                            <Path Data="{StaticResource ClaudeIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="20" Height="20" Stretch="Uniform"/>
+                        </Button>
+
+                        <!-- 3. ChatGPT (20x20) -->
+                        <Button Style="{StaticResource IconButton}" Command="{Binding OpenUrlCommand}" CommandParameter="https://chatgpt.com"
+                                MinWidth="28" MinHeight="28" Margin="0,0,0,14" ToolTip="ChatGPT">
+                            <Path Data="{StaticResource ChatGptIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="20" Height="20" Stretch="Uniform"/>
+                        </Button>
+
+                        <!-- 4. Gemini (20x20) -->
+                        <Button Style="{StaticResource IconButton}" Command="{Binding OpenUrlCommand}" CommandParameter="https://gemini.google.com"
+                                MinWidth="28" MinHeight="28" Margin="0,0,0,4" ToolTip="Google Gemini">
+                            <Path Data="{StaticResource GeminiIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="20" Height="20" Stretch="Uniform"/>
+                        </Button>
                     </StackPanel>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal"
-                                VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <StackPanel.Triggers>
-                            <EventTrigger RoutedEvent="Loaded">
-                                <BeginStoryboard>
-                                    <Storyboard RepeatBehavior="Forever">
-                                        <DoubleAnimation Storyboard.TargetName="Dot1" Storyboard.TargetProperty="Opacity"
-                                                         From="0.2" To="1" Duration="0:0:0.8" AutoReverse="True" BeginTime="0:0:0"/>
-                                        <DoubleAnimation Storyboard.TargetName="Dot2" Storyboard.TargetProperty="Opacity"
-                                                         From="0.2" To="1" Duration="0:0:0.8" AutoReverse="True" BeginTime="0:0:0.2"/>
-                                        <DoubleAnimation Storyboard.TargetName="Dot3" Storyboard.TargetProperty="Opacity"
-                                                         From="0.2" To="1" Duration="0:0:0.8" AutoReverse="True" BeginTime="0:0:0.4"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                        </StackPanel.Triggers>
-                        <Ellipse x:Name="Dot1" Width="3.5" Height="3.5" Fill="#ED1C24" Margin="2,0" Opacity="0.2"/>
-                        <Ellipse x:Name="Dot2" Width="3.5" Height="3.5" Fill="#ED1C24" Margin="2,0" Opacity="0.2"/>
-                        <Ellipse x:Name="Dot3" Width="3.5" Height="3.5" Fill="#ED1C24" Margin="2,0" Opacity="0.2"/>
+                    <!-- ── 3. MUSIC VERTICAL CARD (MusicVerticalView: 54 x 245) ── -->
+                    <StackPanel x:Name="MusicCompactPanel" Orientation="Vertical"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCompactMusic}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+
+                        <!-- 1. Logo Nexo (20x20) -> Kembali ke Normal Pill -->
+                        <Button Style="{StaticResource IconButton}" Command="{Binding SwitchToNormalCommand}"
+                                MinWidth="26" MinHeight="26" Margin="0,2,0,12" ToolTip="Kembali ke Normal Pill">
+                            <Image Source="/Assets/logo.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Button>
+
+                        <!-- 2. Album Art (38x38, CornerRadius 8) -->
+                        <Border Width="38" Height="38" CornerRadius="8" Background="{StaticResource SurfaceCardBrush}"
+                                Margin="0,0,0,14" ClipToBounds="True" ToolTip="{Binding MediaTitle}">
+                            <Grid>
+                                <Path Data="{StaticResource MusicDiscIcon}" Fill="{StaticResource TextSecondaryBrush}"
+                                      Width="18" Height="18" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Visibility="{Binding NoMediaThumbnail, Converter={StaticResource BoolToVis}}"/>
+                                <Image Source="{Binding MediaThumbnail}" Stretch="UniformToFill"
+                                       RenderOptions.BitmapScalingMode="HighQuality"
+                                       Visibility="{Binding HasMediaThumbnail, Converter={StaticResource BoolToVis}}"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 3. Vertical Playback Controls (13x13 vector icons, 10px spacing) -->
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="0,0,0,14">
+                            <!-- Previous Track -->
+                            <Button Style="{StaticResource IconButton}" Command="{Binding PrevTrackCommand}"
+                                    MinWidth="24" MinHeight="22" Margin="0,0,0,10" ToolTip="Previous Track">
+                                <Path Data="{StaticResource MoveLeftIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="13" Height="13" Stretch="Uniform"/>
+                            </Button>
+                            <!-- Play / Pause -->
+                            <Button Style="{StaticResource IconButton}" Command="{Binding PlayPauseCommand}"
+                                    MinWidth="24" MinHeight="22" Margin="0,0,0,10" ToolTip="Play / Pause">
+                                <Grid Width="13" Height="13">
+                                    <Path Data="{StaticResource PlayIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform">
+                                        <Path.Style>
+                                            <Style TargetType="Path">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMediaPlaying}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Path.Style>
+                                    </Path>
+                                    <Path Data="{StaticResource PauseIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform">
+                                        <Path.Style>
+                                            <Style TargetType="Path">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMediaPlaying}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Path.Style>
+                                    </Path>
+                                </Grid>
+                            </Button>
+                            <!-- Next Track -->
+                            <Button Style="{StaticResource IconButton}" Command="{Binding NextTrackCommand}"
+                                    MinWidth="24" MinHeight="22" ToolTip="Next Track">
+                                <Path Data="{StaticResource MoveRightIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="13" Height="13" Stretch="Uniform"/>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- 4. Dynamic Audio Source Icon (20x20: Spotify / YouTube) -->
+                        <Button Style="{StaticResource IconButton}" Command="{Binding FocusPlayerCommand}"
+                                MinWidth="26" MinHeight="26" Margin="0,0,0,2" ToolTip="Buka Pemutar Musik">
+                            <Grid Width="20" Height="20">
+                                <Path Data="{StaticResource SpotifyIcon}" Fill="{StaticResource TextPrimaryBrush}"
+                                      Stretch="Uniform"
+                                      Visibility="{Binding IsSpotifySource, Converter={StaticResource BoolToVis}}"/>
+                                <Path Data="{StaticResource YouTubeIcon}" Fill="{StaticResource TextPrimaryBrush}"
+                                      Stretch="Uniform"
+                                      Visibility="{Binding IsYouTubeSource, Converter={StaticResource BoolToVis}}"/>
+                            </Grid>
+                        </Button>
                     </StackPanel>
 
-                    <TextBlock Grid.Column="2" Text="{Binding CompactStatus}"
-                               Foreground="#808080" FontSize="11" FontFamily="Segoe UI"
-                               VerticalAlignment="Center" Margin="0,0,14,0"/>
                 </Grid>
 
                 <!-- ╔══════════════════════════════════════════╗ -->
-                <!-- ║           EXPANDED VIEW                  ║ -->
+                <!-- ║             EXPANDED VIEW                ║ -->
                 <!-- ╚══════════════════════════════════════════╝ -->
-                <Grid x:Name="ExpandedView" Opacity="0" IsHitTestVisible="False" Margin="18,10">
+                <Grid x:Name="ExpandedView" Opacity="0" IsHitTestVisible="False" Margin="18,12">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <!-- ── NAV HEADER ── -->
-                    <Grid Grid.Row="0" Margin="0,2,0,6">
+                    <!-- ── SUBPAGE HEADER (Left: NEXA Back, Center: Time, Right: Subpage Icon) ── -->
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
                         <Grid.Style>
                             <Style TargetType="Grid">
                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -242,18 +521,87 @@
                                 </Style.Triggers>
                             </Style>
                         </Grid.Style>
+
+                        <!-- Left: Clickable Back + NEXA -->
                         <Button HorizontalAlignment="Left" Style="{StaticResource IconButton}"
-                                Command="{Binding NavigateHomeCommand}" FontSize="13" Padding="6"
-                                Content="&#xE72B;" MinWidth="30" MinHeight="30"/>
-                        <!-- Red accent line + Title -->
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Border Width="3" Height="14" Background="#ED1C24" CornerRadius="1" Margin="0,0,8,0"/>
-                            <TextBlock Text="{Binding PageTitle}" Foreground="White" FontSize="14"
-                                       FontWeight="SemiBold" FontFamily="Segoe UI"/>
-                        </StackPanel>
+                                Command="{Binding NavigateHomeCommand}" Padding="2" MinWidth="24" MinHeight="22"
+                                ToolTip="Kembali ke Beranda">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                           Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <Image Source="/Assets/logo.png" Width="15" Height="15" Margin="0,0,5,0"
+                                       VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <TextBlock Text="NEXA" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" FontWeight="Bold"
+                                           VerticalAlignment="Center" FontFamily="Segoe UI Variable Display,Segoe UI"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Center: Time -->
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Text="{Binding CurrentTime}" Foreground="{StaticResource TextPrimaryBrush}"
+                                   FontSize="12.5" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display,Segoe UI"/>
+
+                        <!-- Right: Subpage Icon or Date -->
+                        <Grid HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Path Data="{StaticResource ControlIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="18" Height="18" Stretch="Uniform">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CurrentPage}" Value="controls">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                            <Path Data="{StaticResource GamingIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="20" Height="18" Stretch="Uniform">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CurrentPage}" Value="gaming">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                            <Path Data="{StaticResource SettingsIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="18" Height="18" Stretch="Uniform">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CurrentPage}" Value="settings">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                            <TextBlock Text="{Binding PageTitle}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11"
+                                       VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CurrentPage}" Value="weather">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding CurrentPage}" Value="clipboard">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding CurrentPage}" Value="notes">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
                     </Grid>
 
-                    <!-- ═══════════ HOME PAGE ═══════════ -->
+                    <!-- ═══════════ 1. BERANDA (HOME) PAGE ═══════════ -->
                     <Grid Grid.Row="1">
                         <Grid.Style>
                             <Style TargetType="Grid">
@@ -267,230 +615,228 @@
                         </Grid.Style>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <!-- Clock + Date + Logo Header -->
-                        <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,4">
-                                <Image Source="/Assets/logo.png" Width="16" Height="16" Margin="0,0,6,0"
+                        <!-- Header: Left NEXA, Center Time, Right Date -->
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Image Source="/Assets/logo.png" Width="15" Height="15" Margin="0,0,6,0"
                                        VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                <TextBlock Text="N E X O" Foreground="#ED1C24" FontSize="11" FontWeight="Bold"
-                                           VerticalAlignment="Center" FontFamily="Segoe UI"/>
+                                <TextBlock Text="NEXA" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" FontWeight="Bold"
+                                           VerticalAlignment="Center" FontFamily="Segoe UI Variable Display,Segoe UI"/>
                             </StackPanel>
-                            <TextBlock Text="{Binding CurrentTime}" Foreground="White" FontSize="42"
-                                       FontWeight="Light" FontFamily="Segoe UI Variable Display,Segoe UI"
-                                       HorizontalAlignment="Center" Margin="0,0,0,2"/>
-                            <TextBlock Text="{Binding CurrentDate}" Foreground="#666666" FontSize="12"
-                                       FontFamily="Segoe UI" HorizontalAlignment="Center"/>
-                        </StackPanel>
+                            <TextBlock Text="{Binding CurrentTime}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold"
+                                       FontFamily="Segoe UI Variable Display,Segoe UI" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding CurrentDate}" Foreground="{StaticResource TextMutedBrush}" FontSize="10.5"
+                                       FontFamily="Segoe UI" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
 
-                        <!-- System Monitor Card -->
-                        <Border Grid.Row="1" Background="#111111" CornerRadius="6" Padding="14,12"
-                                Margin="0,0,0,10" BorderBrush="#1E1E1E" BorderThickness="1">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
-                                    <Border Width="3" Height="10" Background="#ED1C24" CornerRadius="1" Margin="0,0,8,0"/>
-                                    <TextBlock Text="SYSTEM" Foreground="#666666" FontSize="10"
-                                               FontWeight="Bold" FontFamily="Segoe UI"/>
-                                </StackPanel>
-                                <!-- CPU -->
-                                <Grid Grid.Row="1" Margin="0,0,0,8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="34"/><ColumnDefinition Width="*"/><ColumnDefinition Width="36"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="CPU" Foreground="#999" FontSize="11" VerticalAlignment="Center"/>
-                                    <Grid Grid.Column="1" Height="4" Margin="8,0">
-                                        <Border Background="#1E1E1E" CornerRadius="2"/>
-                                        <Border Background="#ED1C24" CornerRadius="2" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
-                                            <Border.RenderTransform><ScaleTransform ScaleX="{Binding CpuDecimal}"/></Border.RenderTransform>
-                                        </Border>
-                                    </Grid>
-                                    <TextBlock Grid.Column="2" Text="{Binding CpuUsageText}" Foreground="#808080" FontSize="10.5"
-                                               VerticalAlignment="Center" HorizontalAlignment="Right"/>
-                                </Grid>
-                                <!-- RAM -->
-                                <Grid Grid.Row="2">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="34"/><ColumnDefinition Width="*"/><ColumnDefinition Width="36"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="RAM" Foreground="#999" FontSize="11" VerticalAlignment="Center"/>
-                                    <Grid Grid.Column="1" Height="4" Margin="8,0">
-                                        <Border Background="#1E1E1E" CornerRadius="2"/>
-                                        <Border Background="#30D158" CornerRadius="2" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
-                                            <Border.RenderTransform><ScaleTransform ScaleX="{Binding RamDecimal}"/></Border.RenderTransform>
-                                        </Border>
-                                    </Grid>
-                                    <TextBlock Grid.Column="2" Text="{Binding RamUsageText}" Foreground="#808080" FontSize="10.5"
-                                               VerticalAlignment="Center" HorizontalAlignment="Right"/>
-                                </Grid>
-                            </Grid>
-                        </Border>
+                        <!-- Telemetri (CPU & RAM Rings) + Mini Music Player Card -->
+                        <Grid Grid.Row="1" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                        <!-- Module Grid 2×4 -->
-                        <UniformGrid Grid.Row="2" Columns="4" Rows="2">
-                            <Button Style="{StaticResource ModuleCardButton}" Command="{Binding NavigateCommand}" CommandParameter="music">
+                            <!-- CPU Ring (Neutral White normally, Red #E11D2E when >= 80%) -->
+                            <StackPanel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                                <Grid Width="54" Height="54">
+                                    <Ellipse Stroke="#262626" StrokeThickness="4.5"/>
+                                    <Ellipse StrokeThickness="4.5" StrokeDashArray="{Binding CpuRing}" RenderTransformOrigin="0.5,0.5">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Stroke" Value="{StaticResource TextPrimaryBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCpuHigh}" Value="True">
+                                                        <Setter Property="Stroke" Value="{StaticResource AccentCpuHighBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                        <Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform>
+                                    </Ellipse>
+                                    <Path Data="{StaticResource CpuIcon}" Fill="{StaticResource TextPrimaryBrush}"
+                                          Width="20" Height="20" Stretch="Uniform"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Text="{Binding CpuUsageText}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10"
+                                           HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                            </StackPanel>
+
+                            <!-- RAM Ring (Neutral White normally, Volt #C8D419 when medium load >= 50%) -->
+                            <StackPanel Grid.Column="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                <Grid Width="54" Height="54">
+                                    <Ellipse Stroke="#262626" StrokeThickness="4.5"/>
+                                    <Ellipse StrokeThickness="4.5" StrokeDashArray="{Binding RamRing}" RenderTransformOrigin="0.5,0.5">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Stroke" Value="{StaticResource TextPrimaryBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsRamMed}" Value="True">
+                                                        <Setter Property="Stroke" Value="{StaticResource AccentRamMedBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                        <Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform>
+                                    </Ellipse>
+                                    <Path Data="{StaticResource RamIcon}" Fill="{StaticResource TextPrimaryBrush}"
+                                          Width="20" Height="17" Stretch="Uniform"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Text="{Binding RamUsageText}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10"
+                                           HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                            </StackPanel>
+
+                            <!-- Mini Music Player Card (#262626) -->
+                            <Border Grid.Column="2" Background="{StaticResource SurfaceCardBrush}" CornerRadius="12"
+                                    Padding="10,8" VerticalAlignment="Center" BorderThickness="0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Row 0: Album Art + Song Info + Music Dock Trigger -->
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Album Art (Click opens Vertical Music Card) -->
+                                        <Button Style="{StaticResource IconButton}" Command="{Binding OpenMusicDockCommand}"
+                                                MinWidth="40" MinHeight="40" ToolTip="Buka Music Vertical Card">
+                                            <Border Width="40" Height="40" Background="#141414" CornerRadius="8" ClipToBounds="True">
+                                                <Grid>
+                                                    <Path Data="{StaticResource MusicDiscIcon}" Fill="{StaticResource TextSecondaryBrush}"
+                                                          Width="18" Height="18" Stretch="Uniform"
+                                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                          Visibility="{Binding NoMediaThumbnail, Converter={StaticResource BoolToVis}}"/>
+                                                    <Image Source="{Binding MediaThumbnail}" Stretch="UniformToFill"
+                                                           RenderOptions.BitmapScalingMode="HighQuality"
+                                                           Visibility="{Binding HasMediaThumbnail, Converter={StaticResource BoolToVis}}"/>
+                                                </Grid>
+                                            </Border>
+                                        </Button>
+
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,6,0">
+                                            <TextBlock Text="{Binding MediaTitle}" Foreground="{StaticResource TextPrimaryBrush}"
+                                                       FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding MediaArtist}" Foreground="{StaticResource TextMutedBrush}"
+                                                       FontSize="10" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                        </StackPanel>
+
+                                        <!-- Source Icon (Click opens player) -->
+                                        <Button Grid.Column="2" Style="{StaticResource IconButton}" Command="{Binding FocusPlayerCommand}"
+                                                MinWidth="24" MinHeight="24" VerticalAlignment="Top" ToolTip="Buka Pemutar Musik">
+                                            <Grid Width="16" Height="16">
+                                                <Path Data="{StaticResource SpotifyIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform"
+                                                      Visibility="{Binding IsSpotifySource, Converter={StaticResource BoolToVis}}"/>
+                                                <Path Data="{StaticResource YouTubeIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform"
+                                                      Visibility="{Binding IsYouTubeSource, Converter={StaticResource BoolToVis}}"/>
+                                            </Grid>
+                                        </Button>
+                                    </Grid>
+
+                                    <!-- Row 1: Playback Controls -->
+                                    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
+                                        <Button Style="{StaticResource IconButton}" Command="{Binding PrevTrackCommand}"
+                                                MinWidth="26" MinHeight="22" Margin="4,0">
+                                            <Path Data="{StaticResource MoveLeftIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="11" Height="11" Stretch="Uniform"/>
+                                        </Button>
+                                        <Button Style="{StaticResource IconButton}" Command="{Binding PlayPauseCommand}"
+                                                MinWidth="30" MinHeight="22" Margin="6,0">
+                                            <Grid Width="11" Height="11">
+                                                <Path Data="{StaticResource PlayIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform">
+                                                    <Path.Style>
+                                                        <Style TargetType="Path">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsMediaPlaying}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Path.Style>
+                                                </Path>
+                                                <Path Data="{StaticResource PauseIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform">
+                                                    <Path.Style>
+                                                        <Style TargetType="Path">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsMediaPlaying}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Path.Style>
+                                                </Path>
+                                            </Grid>
+                                        </Button>
+                                        <Button Style="{StaticResource IconButton}" Command="{Binding NextTrackCommand}"
+                                                MinWidth="26" MinHeight="22" Margin="4,0">
+                                            <Path Data="{StaticResource MoveRightIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="11" Height="11" Stretch="Uniform"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <!-- Bottom Navigation Dock: 7 Menus -->
+                        <UniformGrid Grid.Row="2" Columns="7" Margin="0,2,0,0">
+                            <Button Style="{StaticResource DockNavButton}" Command="{Binding NavigateCommand}" CommandParameter="controls">
                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="&#xE8D6;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="White" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Music" Foreground="#808080" FontSize="9.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    <Path Data="{StaticResource ControlIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Control" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource ModuleCardButton}" Command="{Binding NavigateCommand}" CommandParameter="controls">
+                            <Button Style="{StaticResource DockNavButton}" Command="{Binding NavigateCommand}" CommandParameter="weather">
                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="&#xE7F3;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="White" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Controls" Foreground="#808080" FontSize="9.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    <Path Data="{StaticResource WeatherIcon_sunny}" Fill="{StaticResource TextPrimaryBrush}" Width="18" Height="16" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Weather" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource ModuleCardButton}" Command="{Binding NavigateCommand}" CommandParameter="timer">
+                            <Button Style="{StaticResource DockNavButton}" Command="{Binding NavigateCommand}" CommandParameter="settings">
                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="&#xE823;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="White" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Timer" Foreground="#808080" FontSize="9.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    <Path Data="{StaticResource SettingsIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Settings" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource ModuleCardButton}" Command="{Binding NavigateCommand}" CommandParameter="clipboard">
+                            <Button Style="{StaticResource DockNavButton}" Command="{Binding NavigateCommand}" CommandParameter="gaming">
                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="White" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Clipboard" Foreground="#808080" FontSize="9.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    <Path Data="{StaticResource GamingIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="20" Height="18" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Gaming" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource ModuleCardButton}" Command="{Binding NavigateCommand}" CommandParameter="notes">
+                            <Button Style="{StaticResource DockNavButton}" Command="{Binding NavigateCommand}" CommandParameter="clipboard">
                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="&#xE70B;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="White" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Notes" Foreground="#808080" FontSize="9.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    <Path Data="{StaticResource ClipboardIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="17" Height="18" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Clipboard" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource ModuleCardButton}" Command="{Binding NavigateCommand}" CommandParameter="texttool">
+                            <Button Style="{StaticResource DockNavButton}" Command="{Binding NavigateCommand}" CommandParameter="notes">
                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="&#xE8AC;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="White" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Text Tool" Foreground="#808080" FontSize="9.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    <Path Data="{StaticResource NotesIcon}" Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="2"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Width="17" Height="18" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Notes" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource ModuleCardButton}" Command="{Binding NavigateCommand}" CommandParameter="calendar">
+                            <Button Style="{StaticResource DockNavButton}" Command="{Binding OpenAiDockCommand}" ToolTip="Buka AI Vertical Quick Dock">
                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="&#xE787;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="White" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Calendar" Foreground="#808080" FontSize="9.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                </StackPanel>
-                            </Button>
-                            <Button Style="{StaticResource ModuleCardButton}" IsEnabled="False" Opacity="0.3">
-                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="White" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Settings" Foreground="#808080" FontSize="9.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    <Path Data="{StaticResource GeminiIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Ai" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Button>
                         </UniformGrid>
                     </Grid>
 
-                    <!-- ═══════════ MUSIC PAGE ═══════════ -->
-                    <Grid Grid.Row="1">
-                        <Grid.Style>
-                            <Style TargetType="Grid">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding CurrentPage}" Value="music">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Grid.Style>
-                        <StackPanel VerticalAlignment="Center">
-                            <Border Background="#111111" CornerRadius="8" Width="140" Height="140"
-                                    HorizontalAlignment="Center" Margin="0,0,0,22"
-                                    BorderBrush="#1E1E1E" BorderThickness="1">
-                                <TextBlock Text="&#xE8D6;" FontFamily="Segoe MDL2 Assets" FontSize="48"
-                                           Foreground="#ED1C24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <TextBlock Text="{Binding MediaTitle}" Foreground="White" FontSize="17"
-                                       FontWeight="SemiBold" HorizontalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis" MaxWidth="380" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding MediaArtist}" Foreground="#808080" FontSize="13"
-                                       HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                       MaxWidth="380" Margin="0,0,0,24"/>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <Button Style="{StaticResource IconButton}" Content="&#xE892;"
-                                        Command="{Binding PrevTrackCommand}" FontSize="20" Margin="6,0"/>
-                                <Button Style="{StaticResource IconButton}" Content="{Binding PlayPauseIcon}"
-                                        Command="{Binding PlayPauseCommand}" FontSize="26" Margin="6,0"
-                                        MinWidth="52" MinHeight="52"/>
-                                <Button Style="{StaticResource IconButton}" Content="&#xE893;"
-                                        Command="{Binding NextTrackCommand}" FontSize="20" Margin="6,0"/>
-                            </StackPanel>
-                            <TextBlock Foreground="#4A4A4A" FontSize="11" HorizontalAlignment="Center"
-                                       Margin="0,16,0,0" FontFamily="Segoe UI">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding HasActiveMedia}" Value="False">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                                <Setter Property="Text" Value="Play something to see it here"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- ═══════════ TIMER PAGE ═══════════ -->
-                    <Grid Grid.Row="1">
-                        <Grid.Style>
-                            <Style TargetType="Grid">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding CurrentPage}" Value="timer">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Grid.Style>
-                        <StackPanel VerticalAlignment="Top" Margin="0,6,0,0">
-                            <TextBlock Text="{Binding TimerDisplay}" Foreground="White" FontSize="52"
-                                       FontWeight="Light" FontFamily="Segoe UI Variable Display,Segoe UI"
-                                       HorizontalAlignment="Center" Margin="0,0,0,14"/>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,14">
-                                <Button Style="{StaticResource PillButton}" Content="5m"
-                                        Command="{Binding SetTimerPresetCommand}" CommandParameter="5" Margin="2,0"/>
-                                <Button Style="{StaticResource PillButton}" Content="10m"
-                                        Command="{Binding SetTimerPresetCommand}" CommandParameter="10" Margin="2,0"/>
-                                <Button Style="{StaticResource PillButton}" Content="15m"
-                                        Command="{Binding SetTimerPresetCommand}" CommandParameter="15" Margin="2,0"/>
-                                <Button Style="{StaticResource PillButton}" Content="25m"
-                                        Command="{Binding SetTimerPresetCommand}" CommandParameter="25" Margin="2,0"/>
-                                <Button Style="{StaticResource PillButton}" Content="30m"
-                                        Command="{Binding SetTimerPresetCommand}" CommandParameter="30" Margin="2,0"/>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,20">
-                                <Button Style="{StaticResource ActionButton}" Content="{Binding TimerButtonText}"
-                                        Command="{Binding ToggleTimerCommand}" Margin="4,0"/>
-                                <Button Style="{StaticResource PillButton}" Content="Reset"
-                                        Command="{Binding ResetTimerCommand}" Margin="4,0" Padding="16,8"/>
-                            </StackPanel>
-
-                            <Border Background="#1E1E1E" Height="1" Margin="16,0,16,16"/>
-
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
-                                <Border Width="3" Height="10" Background="#ED1C24" CornerRadius="1" Margin="0,0,8,0"/>
-                                <TextBlock Text="STOPWATCH" Foreground="#666666" FontSize="10" FontWeight="Bold"/>
-                            </StackPanel>
-                            <TextBlock Text="{Binding StopwatchDisplay}" Foreground="White" FontSize="32"
-                                       FontWeight="Light" FontFamily="Segoe UI Variable Display,Segoe UI"
-                                       HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <Button Style="{StaticResource ActionButton}" Content="{Binding StopwatchButtonText}"
-                                        Command="{Binding ToggleStopwatchCommand}" Margin="4,0"/>
-                                <Button Style="{StaticResource PillButton}" Content="Reset"
-                                        Command="{Binding ResetStopwatchCommand}" Margin="4,0" Padding="16,8"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- ═══════════ CONTROLS PAGE ═══════════ -->
+                    <!-- ═══════════ 2. CONTROL PAGE ═══════════ -->
                     <Grid Grid.Row="1">
                         <Grid.Style>
                             <Style TargetType="Grid">
@@ -502,70 +848,434 @@
                                 </Style.Triggers>
                             </Style>
                         </Grid.Style>
-                        <StackPanel VerticalAlignment="Top" Margin="0,6,0,0">
-                            <Border Background="#111111" CornerRadius="6" Padding="14,12" Margin="0,0,0,10"
-                                    BorderBrush="#1E1E1E" BorderThickness="1">
+                        <StackPanel VerticalAlignment="Top">
+                            <!-- Volume Section -->
+                            <Grid Margin="2,0,2,10">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Row 0: Dynamic Speaker Icon + Percentage -->
+                                <Grid Grid.Row="0" Margin="0,0,0,4">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Grid Width="16" Height="16">
+                                            <Path Data="{StaticResource SpeakerOnIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform">
+                                                <Path.Style>
+                                                    <Style TargetType="Path">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Path.Style>
+                                            </Path>
+                                            <Path Data="{StaticResource SpeakerMuteIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform">
+                                                <Path.Style>
+                                                    <Style TargetType="Path">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Path.Style>
+                                            </Path>
+                                        </Grid>
+                                        <TextBlock Text="{Binding VolumeText}" Foreground="{StaticResource TextSecondaryBrush}"
+                                                   FontSize="10.5" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Row 1: White 2px Slider -->
+                                <Slider Grid.Row="1" Style="{StaticResource NexoSlider}"
+                                        Value="{Binding Volume, Mode=TwoWay}" Margin="0,0,0,6"/>
+
+                                <!-- Row 2: Mute / Unmute Pill (#333333, Height 22px, CornerRadius 11) -->
+                                <Button Grid.Row="2" Style="{StaticResource PillButton}"
+                                        Command="{Binding ToggleMuteCommand}"
+                                        HorizontalAlignment="Left" Height="22" Padding="10,2">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Grid Width="11" Height="11" Margin="0,0,6,0">
+                                            <Path Data="{StaticResource SpeakerOnIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform">
+                                                <Path.Style>
+                                                    <Style TargetType="Path">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Path.Style>
+                                            </Path>
+                                            <Path Data="{StaticResource SpeakerMuteIcon}" Fill="{StaticResource TextPrimaryBrush}" Stretch="Uniform">
+                                                <Path.Style>
+                                                    <Style TargetType="Path">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Path.Style>
+                                            </Path>
+                                        </Grid>
+                                        <TextBlock FontSize="10" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="Mute"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                            <Setter Property="Text" Value="Unmute"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <!-- Power Actions Card (#262626, CornerRadius 14) -->
+                            <Border Background="{StaticResource SurfaceCardBrush}" CornerRadius="14" Padding="8,12" BorderThickness="0">
                                 <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <Grid Grid.Row="0" Margin="0,0,0,10">
-                                        <TextBlock Text="{Binding VolumeIcon}" FontFamily="Segoe MDL2 Assets"
-                                                   FontSize="15" Foreground="White" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Volume" Foreground="#CCC" FontSize="12.5" Margin="26,0,0,0"
-                                                   VerticalAlignment="Center"/>
-                                        <TextBlock Text="{Binding VolumeText}" Foreground="#808080" FontSize="11"
-                                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                    </Grid>
-                                    <Slider Grid.Row="1" Style="{StaticResource NexoSlider}"
-                                            Value="{Binding Volume, Mode=TwoWay}" Margin="0,0,0,2"/>
+                                    <UniformGrid Columns="4">
+                                        <UniformGrid.Style>
+                                            <Style TargetType="UniformGrid">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsPowerPending}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </UniformGrid.Style>
+                                        <Button Style="{StaticResource DockNavButton}" Command="{Binding LockCommand}" Padding="6">
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <Path Data="{StaticResource LockIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="Lock" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9.5" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource DockNavButton}" Command="{Binding SleepCommand}" Padding="6">
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <Path Data="{StaticResource SleepIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="Sleep" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9.5" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource DockNavButton}" Command="{Binding RestartCommand}" Padding="6">
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <Path Data="{StaticResource RestartIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="Restart" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9.5" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource DockNavButton}" Command="{Binding ShutdownCommand}" Padding="6">
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <Path Data="{StaticResource ShutdownIcon}" Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="2.2"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="Shutdown" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9.5" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </UniformGrid>
+
+                                    <!-- Confirmation Prompt -->
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,8">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsPowerPending}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <TextBlock Text="{Binding PendingPower, StringFormat={}{0}?}"
+                                                   Foreground="{StaticResource TextPrimaryBrush}" FontSize="13.5"
+                                                   FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                        <Button Style="{StaticResource ConfirmButton}" Content="Confirm" Command="{Binding ConfirmPowerCommand}" Margin="0,0,8,0"/>
+                                        <Button Style="{StaticResource PillButton}" Content="Cancel" Command="{Binding CancelPowerCommand}"/>
+                                    </StackPanel>
                                 </Grid>
                             </Border>
-
-                            <Button Style="{StaticResource PillButton}" HorizontalAlignment="Left"
-                                    Command="{Binding ToggleMuteCommand}" Margin="0,0,0,16" Padding="14,8">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding MuteButtonIcon}" FontFamily="Segoe MDL2 Assets"
-                                               FontSize="13" Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBlock Text="{Binding MuteButtonText}" Foreground="#CCC" FontSize="11.5"/>
-                                </StackPanel>
-                            </Button>
-
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Border Width="3" Height="10" Background="#ED1C24" CornerRadius="1" Margin="0,0,8,0"/>
-                                <TextBlock Text="POWER" Foreground="#666666" FontSize="10" FontWeight="Bold"/>
-                            </StackPanel>
-                            <UniformGrid Columns="4">
-                                <Button Style="{StaticResource ModuleCardButton}" Command="{Binding LockCommand}">
-                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                        <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="White" HorizontalAlignment="Center"/>
-                                        <TextBlock Text="Lock" Foreground="#808080" FontSize="9.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource ModuleCardButton}" Command="{Binding SleepCommand}">
-                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                        <TextBlock Text="&#xEC46;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="White" HorizontalAlignment="Center"/>
-                                        <TextBlock Text="Sleep" Foreground="#808080" FontSize="9.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource ModuleCardButton}" Command="{Binding RestartCommand}">
-                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                        <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#FF9F0A" HorizontalAlignment="Center"/>
-                                        <TextBlock Text="Restart" Foreground="#808080" FontSize="9.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource ModuleCardButton}" Command="{Binding ShutdownCommand}">
-                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                        <TextBlock Text="&#xE7E8;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#FF453A" HorizontalAlignment="Center"/>
-                                        <TextBlock Text="Shut down" Foreground="#808080" FontSize="9.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                    </StackPanel>
-                                </Button>
-                            </UniformGrid>
                         </StackPanel>
                     </Grid>
 
-                    <!-- ═══════════ CLIPBOARD PAGE ═══════════ -->
+                    <!-- ═══════════ 3. GAMING PAGE (AMD Adrenalin Sync) ═══════════ -->
+                    <Grid Grid.Row="1">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentPage}" Value="gaming">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <StackPanel VerticalAlignment="Top" Margin="0,8,0,0">
+                            <!-- Mode Switcher Card (#262626, CornerRadius 14) -->
+                            <Border Background="{StaticResource SurfaceCardBrush}" CornerRadius="14" Padding="8,14" BorderThickness="0">
+                                <UniformGrid Columns="4">
+                                    <!-- Performance (#E51919) -->
+                                    <Button Style="{StaticResource DockNavButton}" Command="{Binding SetProfileCommand}" CommandParameter="performance" Padding="4">
+                                        <Border CornerRadius="10" Padding="10,8">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsPerformance}" Value="True">
+                                                            <Setter Property="Background" Value="#14FFFFFF"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <Path Data="{StaticResource PerformanceIcon}" Fill="{StaticResource AccentGamingPerfBrush}"
+                                                      Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="Performance" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9.5"
+                                                           HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
+
+                                    <!-- Quality (HQ White) -->
+                                    <Button Style="{StaticResource DockNavButton}" Command="{Binding SetProfileCommand}" CommandParameter="quality" Padding="4">
+                                        <Border CornerRadius="10" Padding="10,8">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsQuality}" Value="True">
+                                                            <Setter Property="Background" Value="#14FFFFFF"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <Path Data="{StaticResource QualityIcon}" Fill="{StaticResource TextPrimaryBrush}"
+                                                      Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="Quality" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9.5"
+                                                           HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
+
+                                    <!-- Power Saving (#22C55E) -->
+                                    <Button Style="{StaticResource DockNavButton}" Command="{Binding SetProfileCommand}" CommandParameter="saving" Padding="4">
+                                        <Border CornerRadius="10" Padding="10,8">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSaving}" Value="True">
+                                                            <Setter Property="Background" Value="#14FFFFFF"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <Path Data="{StaticResource SavingIcon}" Fill="{StaticResource AccentPowerSaveBrush}"
+                                                      Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="Power saving" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9.5"
+                                                           HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
+
+                                    <!-- Default (Grid White) -->
+                                    <Button Style="{StaticResource DockNavButton}" Command="{Binding SetProfileCommand}" CommandParameter="default" Padding="4">
+                                        <Border CornerRadius="10" Padding="10,8">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                                                            <Setter Property="Background" Value="#14FFFFFF"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <Path Data="{StaticResource DefaultIcon}" Fill="{StaticResource TextPrimaryBrush}"
+                                                      Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="Default" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9.5"
+                                                           HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
+                                </UniformGrid>
+                            </Border>
+
+                            <TextBlock Text="{Binding ProfileError}" Foreground="{StaticResource AccentCpuHighBrush}"
+                                       FontSize="10" HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ═══════════ 4. SETTINGS PAGE (Draft State + Confirm/Reset) ═══════════ -->
+                    <Grid Grid.Row="1">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentPage}" Value="settings">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Categories Bar -->
+                        <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,0,8">
+                            <Button Style="{StaticResource SecondaryRectButton}" Content="Appearance"
+                                    Command="{Binding SettingsVM.SelectCategoryCommand}" CommandParameter="Appearance"
+                                    Margin="0,0,4,0" Padding="6,5" FontSize="10"/>
+                            <Button Style="{StaticResource SecondaryRectButton}" Content="Position"
+                                    Command="{Binding SettingsVM.SelectCategoryCommand}" CommandParameter="Position &amp; Behavior"
+                                    Margin="0,0,4,0" Padding="6,5" FontSize="10"/>
+                            <Button Style="{StaticResource SecondaryRectButton}" Content="Shortcuts"
+                                    Command="{Binding SettingsVM.SelectCategoryCommand}" CommandParameter="Shortcuts &amp; Media"
+                                    Margin="0,0,4,0" Padding="6,5" FontSize="10"/>
+                            <Button Style="{StaticResource SecondaryRectButton}" Content="System"
+                                    Command="{Binding SettingsVM.SelectCategoryCommand}" CommandParameter="System &amp; Gaming"
+                                    Padding="6,5" FontSize="10"/>
+                        </UniformGrid>
+
+                        <!-- Draft Settings Editor -->
+                        <Border Grid.Row="1" Background="{StaticResource SurfaceCardBrush}" CornerRadius="10"
+                                Padding="12,8" BorderThickness="0">
+                            <Grid VerticalAlignment="Center">
+                                <!-- 1. Appearance -->
+                                <StackPanel Visibility="{Binding SettingsVM.IsAppearanceSelected, Converter={StaticResource BoolToVis}}">
+                                    <Grid Margin="0,3">
+                                        <TextBlock Text="Color Theme" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Matte Black (#050505)" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,3">
+                                        <TextBlock Text="Corner Radius" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
+                                                Command="{Binding SettingsVM.CycleCornerRadiusCommand}"
+                                                Content="{Binding SettingsVM.DraftSettings.Theme.CornerRadius, StringFormat={}{0}px}"/>
+                                    </Grid>
+                                    <Grid Margin="0,3">
+                                        <TextBlock Text="Opacity" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
+                                                Command="{Binding SettingsVM.CycleOpacityCommand}"
+                                                Content="{Binding SettingsVM.DraftSettings.Theme.Opacity, StringFormat={}{0:P0}}"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- 2. Position & Behavior -->
+                                <StackPanel Visibility="{Binding SettingsVM.IsPositionSelected, Converter={StaticResource BoolToVis}}">
+                                    <Grid Margin="0,4">
+                                        <TextBlock Text="Dock Position" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Right-Edge Vertical" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,4">
+                                        <TextBlock Text="Auto-Hide Fullscreen" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
+                                                Command="{Binding SettingsVM.ToggleAutoHideCommand}"
+                                                Content="{Binding SettingsVM.DraftSettings.Position.AutoHideFullscreen}"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- 3. Shortcuts & Media -->
+                                <StackPanel Visibility="{Binding SettingsVM.IsShortcutsSelected, Converter={StaticResource BoolToVis}}">
+                                    <Grid Margin="0,4">
+                                        <TextBlock Text="Default Music Player" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
+                                                Command="{Binding SettingsVM.CycleMusicPlayerCommand}"
+                                                Content="{Binding SettingsVM.DraftSettings.Shortcuts.DefaultMusicPlayer}"/>
+                                    </Grid>
+                                    <Grid Margin="0,4">
+                                        <TextBlock Text="AI Dock Launchers" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Claude, ChatGPT, Gemini" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- 4. System & Gaming -->
+                                <StackPanel Visibility="{Binding SettingsVM.IsSystemSelected, Converter={StaticResource BoolToVis}}">
+                                    <Grid Margin="0,4">
+                                        <TextBlock Text="Run on Windows Startup" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
+                                                Command="{Binding SettingsVM.ToggleRunOnStartupCommand}"
+                                                Content="{Binding SettingsVM.DraftSettings.System.RunOnStartup}"/>
+                                    </Grid>
+                                    <Grid Margin="0,4">
+                                        <TextBlock Text="Default Gaming Profile" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Padding="10,2" Height="20"
+                                                Command="{Binding SettingsVM.CycleGamingProfileCommand}"
+                                                Content="{Binding SettingsVM.DraftSettings.System.DefaultGamingProfile}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Action Bar (Bawah): Batal / Reset (#262626) + Simpan Perubahan (#FFFFFF) -->
+                        <Grid Grid.Row="2" Margin="0,8,0,0">
+                            <TextBlock Text="{Binding SettingsVM.ToastMessage}" Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontSize="10.5" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource SecondaryRectButton}" Content="Batal / Reset"
+                                        Command="{Binding SettingsVM.ResetCommand}" Margin="0,0,8,0"/>
+                                <Button Style="{StaticResource ConfirmButton}" Content="Simpan Perubahan"
+                                        Command="{Binding SettingsVM.SaveCommand}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+
+                    <!-- ═══════════ 5. WEATHER PAGE ═══════════ -->
+                    <Grid Grid.Row="1">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentPage}" Value="weather">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <StackPanel VerticalAlignment="Top">
+                            <StackPanel Orientation="Horizontal" Margin="4,0,0,8">
+                                <Path Data="{Binding WeatherIcon}" Fill="{StaticResource TextPrimaryBrush}" Width="42" Height="42" Stretch="Uniform" VerticalAlignment="Center"/>
+                                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding WeatherTemp}" Foreground="{StaticResource TextPrimaryBrush}"
+                                               FontSize="28" FontWeight="Light"
+                                               FontFamily="Segoe UI Variable Display,Segoe UI"/>
+                                    <TextBlock Text="{Binding WeatherCity}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{StaticResource SurfaceCardBrush}" CornerRadius="10" Padding="10,8" BorderThickness="0">
+                                <ItemsControl ItemsSource="{Binding WeatherForecast}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="5"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:ForecastItem}">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <TextBlock Text="{Binding Time}" Foreground="{StaticResource TextMutedBrush}" FontSize="9.5" HorizontalAlignment="Center"/>
+                                                <Path Data="{Binding Icon}" Fill="{StaticResource TextPrimaryBrush}" Width="20" Height="20" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,4"/>
+                                                <TextBlock Text="{Binding Temp}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                            <TextBlock Text="{Binding WeatherStatus}" Foreground="{StaticResource TextMutedBrush}"
+                                       FontSize="10" HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ═══════════ 6. CLIPBOARD PAGE ═══════════ -->
                     <Grid Grid.Row="1">
                         <Grid.Style>
                             <Style TargetType="Grid">
@@ -582,12 +1292,12 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Hidden" Margin="0,4,0,0">
+                        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Hidden">
                             <ItemsControl ItemsSource="{Binding ClipboardHistory}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type models:ClipboardItem}">
-                                        <Border Background="#111111" CornerRadius="5" Margin="0,0,0,4" Padding="10,8"
-                                                Cursor="Hand" BorderBrush="#1E1E1E" BorderThickness="1">
+                                        <Border Background="{StaticResource SurfaceCardBrush}" CornerRadius="8"
+                                                Margin="0,0,0,4" Padding="10,7" Cursor="Hand" BorderThickness="0">
                                             <Border.InputBindings>
                                                 <MouseBinding MouseAction="LeftClick"
                                                     Command="{Binding DataContext.PasteClipboardItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -599,13 +1309,14 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Preview}" Foreground="#CCC" FontSize="11.5"
-                                                               TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
-                                                    <TextBlock Text="{Binding TimeText}" Foreground="#4A4A4A" FontSize="9.5" Margin="0,2,0,0"/>
+                                                    <TextBlock Text="{Binding Preview}" Foreground="{StaticResource TextPrimaryBrush}"
+                                                               FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                                    <TextBlock Text="{Binding TimeText}" Foreground="{StaticResource TextMutedBrush}"
+                                                               FontSize="9" Margin="0,2,0,0"/>
                                                 </StackPanel>
                                                 <Button Grid.Column="1" Style="{StaticResource IconButton}"
                                                         Content="{Binding PinIcon}" FontSize="12"
-                                                        MinWidth="28" MinHeight="28" Padding="4"
+                                                        MinWidth="24" MinHeight="24" Padding="2"
                                                         Command="{Binding DataContext.TogglePinCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                         CommandParameter="{Binding}"/>
                                             </Grid>
@@ -617,10 +1328,10 @@
 
                         <Button Grid.Row="1" Style="{StaticResource PillButton}" Content="Clear Unpinned"
                                 Command="{Binding ClearClipboardCommand}" HorizontalAlignment="Center"
-                                Margin="0,6,0,2" Padding="14,7"/>
+                                Margin="0,6,0,0" Padding="14,5"/>
                     </Grid>
 
-                    <!-- ═══════════ NOTES PAGE ═══════════ -->
+                    <!-- ═══════════ 7. NOTES PAGE ═══════════ -->
                     <Grid Grid.Row="1">
                         <Grid.Style>
                             <Style TargetType="Grid">
@@ -632,14 +1343,14 @@
                                 </Style.Triggers>
                             </Style>
                         </Grid.Style>
-                        <Border Background="#111111" CornerRadius="6" Padding="2" Margin="0,4,0,0"
-                                BorderBrush="#1E1E1E" BorderThickness="1">
+                        <Border Background="{StaticResource SurfaceCardBrush}" CornerRadius="10" Padding="4" BorderThickness="0">
                             <TextBox Text="{Binding NoteText, UpdateSourceTrigger=PropertyChanged}"
-                                     Background="Transparent" Foreground="#DDD" FontSize="12.5"
-                                     FontFamily="Segoe UI" BorderThickness="0"
+                                     Background="Transparent" Foreground="{StaticResource TextPrimaryBrush}"
+                                     FontSize="12" FontFamily="Segoe UI" BorderThickness="0"
                                      AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap"
-                                     VerticalScrollBarVisibility="Auto" Padding="12,10"
-                                     CaretBrush="#ED1C24" SelectionBrush="#ED1C24">
+                                     VerticalScrollBarVisibility="Auto" Padding="8"
+                                     CaretBrush="{StaticResource TextPrimaryBrush}"
+                                     SelectionBrush="#40FFFFFF">
                                 <TextBox.Style>
                                     <Style TargetType="TextBox">
                                         <Setter Property="Template">
@@ -653,170 +1364,6 @@
                                 </TextBox.Style>
                             </TextBox>
                         </Border>
-                    </Grid>
-
-                    <!-- ═══════════ TEXT TOOL PAGE ═══════════ -->
-                    <Grid Grid.Row="1">
-                        <Grid.Style>
-                            <Style TargetType="Grid">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding CurrentPage}" Value="texttool">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Grid.Style>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <Border Grid.Row="0" Background="#111111" CornerRadius="5" Margin="0,4,0,6"
-                                BorderBrush="#1E1E1E" BorderThickness="1">
-                            <TextBox Text="{Binding TextInput, UpdateSourceTrigger=PropertyChanged}"
-                                     Background="Transparent" Foreground="#DDD" FontSize="12"
-                                     FontFamily="Consolas,Segoe UI" BorderThickness="0"
-                                     AcceptsReturn="True" TextWrapping="Wrap" Height="80"
-                                     VerticalScrollBarVisibility="Auto" Padding="10,8"
-                                     CaretBrush="#ED1C24" SelectionBrush="#ED1C24">
-                                <TextBox.Style>
-                                    <Style TargetType="TextBox">
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="TextBox">
-                                                    <ScrollViewer x:Name="PART_ContentHost" VerticalScrollBarVisibility="Auto"/>
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </TextBox.Style>
-                            </TextBox>
-                        </Border>
-
-                        <Button Grid.Row="1" Style="{StaticResource PillButton}" Content="📋 Paste"
-                                Command="{Binding TextFromClipboardCommand}"
-                                HorizontalAlignment="Left" Margin="0,0,0,6" Padding="10,4" FontSize="10.5"/>
-
-                        <WrapPanel Grid.Row="2" Margin="0,0,0,6">
-                            <Button Style="{StaticResource SmallPillButton}" Content="UPPER" Command="{Binding TextUpperCommand}" Margin="0,0,3,3"/>
-                            <Button Style="{StaticResource SmallPillButton}" Content="lower" Command="{Binding TextLowerCommand}" Margin="0,0,3,3"/>
-                            <Button Style="{StaticResource SmallPillButton}" Content="Title" Command="{Binding TextTitleCommand}" Margin="0,0,3,3"/>
-                            <Button Style="{StaticResource SmallPillButton}" Content="Count" Command="{Binding TextCountCommand}" Margin="0,0,3,3"/>
-                            <Button Style="{StaticResource SmallPillButton}" Content="JSON" Command="{Binding TextJsonCommand}" Margin="0,0,3,3"/>
-                            <Button Style="{StaticResource SmallPillButton}" Content="B64↑" Command="{Binding TextBase64EncCommand}" Margin="0,0,3,3"/>
-                            <Button Style="{StaticResource SmallPillButton}" Content="B64↓" Command="{Binding TextBase64DecCommand}" Margin="0,0,3,3"/>
-                        </WrapPanel>
-
-                        <Border Grid.Row="3" Background="#111111" CornerRadius="5"
-                                BorderBrush="#1E1E1E" BorderThickness="1">
-                            <TextBox Text="{Binding TextResult, Mode=OneWay}" IsReadOnly="True"
-                                     Background="Transparent" Foreground="#ED1C24" FontSize="12"
-                                     FontFamily="Consolas,Segoe UI" BorderThickness="0"
-                                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="10,8">
-                                <TextBox.Style>
-                                    <Style TargetType="TextBox">
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="TextBox">
-                                                    <ScrollViewer x:Name="PART_ContentHost" VerticalScrollBarVisibility="Auto"/>
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </TextBox.Style>
-                            </TextBox>
-                        </Border>
-
-                        <Button Grid.Row="4" Style="{StaticResource ActionButton}" Content="📋 Copy Result"
-                                Command="{Binding TextCopyResultCommand}"
-                                HorizontalAlignment="Center" Margin="0,6,0,2" Padding="14,7" FontSize="11.5"/>
-                    </Grid>
-
-                    <!-- ═══════════ CALENDAR PAGE ═══════════ -->
-                    <Grid Grid.Row="1">
-                        <Grid.Style>
-                            <Style TargetType="Grid">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding CurrentPage}" Value="calendar">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Grid.Style>
-                        <StackPanel Margin="0,6,0,0">
-                            <!-- Month navigation -->
-                            <Grid Margin="0,0,0,14">
-                                <Button Style="{StaticResource IconButton}" Content="&#xE76B;"
-                                        Command="{Binding CalendarPrevCommand}" HorizontalAlignment="Left"
-                                        FontSize="13" MinWidth="32" MinHeight="32" Padding="4"/>
-                                <TextBlock Text="{Binding CalendarTitle}" Foreground="White" FontSize="15"
-                                           FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <Button Style="{StaticResource IconButton}" Content="&#xE76C;"
-                                        Command="{Binding CalendarNextCommand}" HorizontalAlignment="Right"
-                                        FontSize="13" MinWidth="32" MinHeight="32" Padding="4"/>
-                            </Grid>
-
-                            <!-- Day-of-week headers -->
-                            <UniformGrid Columns="7" Margin="0,0,0,6">
-                                <TextBlock Text="Mo" Foreground="#4A4A4A" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Tu" Foreground="#4A4A4A" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                <TextBlock Text="We" Foreground="#4A4A4A" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Th" Foreground="#4A4A4A" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Fr" Foreground="#4A4A4A" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Sa" Foreground="#4A4A4A" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Su" Foreground="#4A4A4A" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                            </UniformGrid>
-
-                            <ItemsControl ItemsSource="{Binding CalendarDays}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Columns="7"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type models:CalendarDay}">
-                                        <Grid Height="34" Width="34" HorizontalAlignment="Center">
-                                            <!-- Today highlight -->
-                                            <Border Width="28" Height="28" CornerRadius="4"
-                                                    HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Border.Style>
-                                                    <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="Transparent"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsToday}" Value="True">
-                                                                <Setter Property="Background" Value="#ED1C24"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Border.Style>
-                                            </Border>
-                                            <TextBlock Text="{Binding Day}" FontSize="12.5"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="#CCC"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
-                                                                <Setter Property="Foreground" Value="#2A2A2A"/>
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding IsToday}" Value="True">
-                                                                <Setter Property="Foreground" Value="White"/>
-                                                                <Setter Property="FontWeight" Value="Bold"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
                     </Grid>
 
                 </Grid>

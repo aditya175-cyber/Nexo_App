@@ -1,14 +1,18 @@
+using System;
 using System.Runtime.InteropServices;
 
 namespace WinIsland.UI.Services;
 
 /// <summary>
-/// System volume control via Windows Core Audio COM API.
+/// System volume control via Windows Core Audio COM API with two-way notification sync.
 /// </summary>
 public class AudioService : IDisposable
 {
     private IAudioEndpointVolume? _volume;
+    private AudioEndpointVolumeCallback? _callback;
     private bool _disposed;
+
+    public event Action<float, bool>? VolumeChanged;
 
     public AudioService()
     {
@@ -19,6 +23,9 @@ public class AudioService : IDisposable
             var iid = typeof(IAudioEndpointVolume).GUID;
             device.Activate(ref iid, 1 /* CLSCTX_INPROC_SERVER */, IntPtr.Zero, out var obj);
             _volume = (IAudioEndpointVolume)obj;
+
+            _callback = new AudioEndpointVolumeCallback(this);
+            _volume.RegisterControlChangeNotify(_callback);
         }
         catch
         {
@@ -56,12 +63,30 @@ public class AudioService : IDisposable
         _volume.SetMute(mute, ref guid);
     }
 
+    internal void OnNotifyCallback(IntPtr pNotify)
+    {
+        if (_volume == null) return;
+        try
+        {
+            float vol = GetVolume();
+            bool mute = GetMute();
+            VolumeChanged?.Invoke(vol, mute);
+        }
+        catch { }
+    }
+
     public void Dispose()
     {
         if (_disposed) return;
         _disposed = true;
         if (_volume != null)
+        {
+            if (_callback != null)
+            {
+                try { _volume.UnregisterControlChangeNotify(_callback); } catch { }
+            }
             Marshal.ReleaseComObject(_volume);
+        }
     }
 
     // ── COM Interop Declarations ────────────────────────────
@@ -85,12 +110,19 @@ public class AudioService : IDisposable
                                    [MarshalAs(UnmanagedType.IUnknown)] out object ppInterface);
     }
 
+    [ComImport, Guid("657804FA-D6AD-4496-8560-E5D526DCE4C1")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IAudioEndpointVolumeCallback
+    {
+        [PreserveSig] int OnNotify(IntPtr pNotify);
+    }
+
     [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A")]
     [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IAudioEndpointVolume
     {
-        [PreserveSig] int RegisterControlChangeNotify(IntPtr pNotify);
-        [PreserveSig] int UnregisterControlChangeNotify(IntPtr pNotify);
+        [PreserveSig] int RegisterControlChangeNotify(IAudioEndpointVolumeCallback pNotify);
+        [PreserveSig] int UnregisterControlChangeNotify(IAudioEndpointVolumeCallback pNotify);
         [PreserveSig] int GetChannelCount(out uint pnChannelCount);
         [PreserveSig] int SetMasterVolumeLevel(float fLevelDB, ref Guid pguidEventContext);
         [PreserveSig] int SetMasterVolumeLevelScalar(float fLevel, ref Guid pguidEventContext);
@@ -103,5 +135,16 @@ public class AudioService : IDisposable
         [PreserveSig] int SetMute([MarshalAs(UnmanagedType.Bool)] bool bMute, ref Guid pguidEventContext);
         [PreserveSig] int GetMute([MarshalAs(UnmanagedType.Bool)] out bool pbMute);
     }
-}
 
+    private class AudioEndpointVolumeCallback : IAudioEndpointVolumeCallback
+    {
+        private readonly AudioService _service;
+        public AudioEndpointVolumeCallback(AudioService service) => _service = service;
+
+        public int OnNotify(IntPtr pNotify)
+        {
+            _service.OnNotifyCallback(pNotify);
+            return 0; // S_OK
+        }
+    }
+}
